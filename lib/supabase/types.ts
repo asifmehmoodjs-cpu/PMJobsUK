@@ -1,0 +1,158 @@
+export type UserRole = 'user' | 'support' | 'editor' | 'admin' | 'super_admin';
+export type WorkPreference = 'perm' | 'contract' | 'both';
+export type JobType = 'perm' | 'contract' | 'temp' | 'fixed-term';
+export type RemoteType = 'onsite' | 'hybrid' | 'remote';
+export type Ir35Status = 'inside' | 'outside' | 'both' | 'unknown';
+export type ApplicationStatus = 'saved' | 'applied' | 'interview' | 'offer' | 'rejected';
+export type AlertFrequency = 'instant' | 'daily' | 'weekly';
+export type KeywordRuleType = 'whitelist' | 'blacklist' | 'uk_location_include' | 'uk_location_exclude';
+
+export interface Profile {
+  id: string;
+  email: string;
+  full_name: string;
+  role: UserRole;
+  is_suspended: boolean;
+  onboarding_completed: boolean;
+  current_title: string | null;
+  years_experience: number | null;
+  sectors: string[];
+  methodologies: string[];
+  certifications: string[];
+  location: string | null;
+  postcode_area: string | null;
+  search_radius_miles: number;
+  work_preference: WorkPreference;
+  target_salary_min: number | null;
+  target_day_rate_min: number | null;
+  ai_usage_month: string;
+  cv_analyses_this_month: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface JobSource {
+  id: string;
+  slug: string;
+  name: string;
+  adapter_type:
+    | 'reed'
+    | 'adzuna'
+    | 'careerjet'
+    | 'jooble'
+    | 'whatjobs'
+    | 'remotive'
+    | 'remoteok'
+    | 'joblookup'
+    | 'generic_json'
+    | 'generic_xml'
+    | 'generic_rss'
+    | 'manual';
+  is_enabled: boolean;
+  status: 'connected' | 'error' | 'disabled' | 'rate_limited';
+  schedule: 'hourly' | '3-hourly' | 'daily' | 'manual';
+  search_terms: string[];
+  locations: string[];
+  max_pages_per_run: number;
+  rate_limit_rpm: number;
+  field_mapping: Record<string, string>;
+  config: Record<string, unknown>;
+  cursor_state: Record<string, unknown>;
+  last_run_at: string | null;
+  last_success_at: string | null;
+  last_error: string | null;
+  jobs_added_today: number;
+  attribution_url: string;
+  logo_url: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Job {
+  id: string;
+  title: string;
+  slug: string;
+  company: string;
+  location: string;
+  region: string;
+  postcode_area: string | null;
+  remote_type: RemoteType;
+  job_type: JobType;
+  salary_min: number | null;
+  salary_max: number | null;
+  day_rate_min: number | null;
+  day_rate_max: number | null;
+  ir35_status: Ir35Status | null;
+  sector: string;
+  methodology_tags: string[];
+  description: string;
+  apply_url: string;
+  source_id: string | null;
+  external_id: string;
+  dedupe_hash: string;
+  apply_clicks: number;
+  posted_at: string;
+  expires_at: string;
+  is_active: boolean;
+  is_featured: boolean;
+  is_manual: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Certification {
+  id: string;
+  slug: string;
+  name: string;
+  provider: string;
+  category: string;
+  level: string;
+  description: string;
+  typical_cost_gbp: number | null;
+  renewal_years: number | null;
+  recommended_next_slug: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface SalaryBenchmark {
+  id: string;
+  role_title: string;
+  seniority: 'Junior' | 'Mid' | 'Senior' | 'Lead' | 'Head/Director';
+  region: string;
+  sector: string;
+  employment_type: 'perm' | 'contract';
+  percentile_25: number;
+  median: number;
+  percentile_75: number;
+  day_rate_min: number | null;
+  day_rate_max: number | null;
+  sample_size: number;
+  currency: string;
+  updated_at: string;
+}
+
+export interface InterviewQuestion {
+  id: string;
+  slug: string;
+  question: string;
+  category: string;
+  methodology: string;
+  seniority: string;
+  competency: string;
+  sample_star_outline: Record<string, string>;
+  key_signals: string[];
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface KeywordRule {
+  id: string;
+  rule_type: KeywordRuleType;
+  pattern: string;
+  is_regex: boolean;
+  category: string;
+  is_active: boolean;
+  notes: string;
+  created_at: string;
+}

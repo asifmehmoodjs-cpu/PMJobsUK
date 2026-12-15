@@ -1,0 +1,6 @@
+{
+  "name": "PMJobsUK",
+  "description": "UK-only job board and free career toolkit for Project Managers, Programme Managers, PMO Analysts, Delivery Managers, and Scrum Masters.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
