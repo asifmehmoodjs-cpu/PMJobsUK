@@ -16,6 +16,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { FormField } from '../components/ui/FormField';
 import { Modal } from '../components/ui/Modal';
 import { useToast } from '../components/ui/Toast';
+import { ApplyOnPlatformModal } from '../components/ApplyOnPlatformModal';
 import { formatJobCompensation } from '../components/JobBoard';
 import {
   callEdgeFunction,
@@ -477,17 +478,20 @@ export function JobDetailPage() {
         </form>
       </Modal>
 
-      {/* On-platform Apply Modal placeholder until P3 apply-to-job */}
-      <Modal
-        open={applyModalOpen}
-        onClose={() => setApplyModalOpen(false)}
-        title={`Apply to ${job.employers?.name || job.company}`}
-        subtitle={job.title}
-      >
-        <p className="text-xs leading-relaxed text-slate-600">
-          On-platform CV selection, screening questions, and explicit employer sharing consent will activate in Phase 3 alongside the CV Manager pipeline.
-        </p>
-      </Modal>
+      {/* On-platform Apply Modal */}
+      {user && (
+        <ApplyOnPlatformModal
+          open={applyModalOpen}
+          onClose={() => setApplyModalOpen(false)}
+          userId={user.id}
+          job={{
+            id: job.id,
+            title: job.title,
+            companyName: job.employers?.name || job.company,
+            screeningQuestions: job.screening_questions,
+          }}
+        />
+      )}
     </main>
   );
 }

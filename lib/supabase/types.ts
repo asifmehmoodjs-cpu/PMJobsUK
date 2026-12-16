@@ -151,6 +151,7 @@ export interface Job {
   posting_status?: JobPostingStatus;
   apply_method?: JobApplyMethod;
   application_deadline?: string | null;
+  screening_questions?: Array<string | { question: string; required?: boolean }>;
   external_id: string;
   dedupe_hash: string;
   apply_clicks: number;
@@ -161,6 +162,129 @@ export interface Job {
   is_manual: boolean;
   created_at: string;
   updated_at: string;
+}
+
+export type CvParseStatus = 'pending' | 'processing' | 'parsed' | 'needs_ocr' | 'failed';
+export type JobApplicationStatus =
+  | 'new'
+  | 'reviewed'
+  | 'shortlisted'
+  | 'interview'
+  | 'offer'
+  | 'hired'
+  | 'rejected'
+  | 'withdrawn';
+
+export interface ParsedCvEmployment {
+  title: string;
+  company: string;
+  start: string;
+  end: string;
+  bullets: string[];
+}
+
+export interface ParsedCvEducation {
+  institution: string;
+  qualification: string;
+  year: string;
+}
+
+export interface ParsedCvPayload {
+  full_name?: string;
+  email?: string;
+  phone?: string;
+  location?: string;
+  postcode_area?: string;
+  headline?: string;
+  current_title?: string;
+  years_experience?: number | null;
+  skills?: string[];
+  certifications?: string[];
+  methodologies?: string[];
+  sectors?: string[];
+  summary?: string;
+  employment_history?: ParsedCvEmployment[];
+  education?: ParsedCvEducation[];
+}
+
+export interface CvRecord {
+  id: string;
+  user_id?: string | null;
+  candidate_id?: string | null;
+  file_name: string;
+  original_name: string;
+  mime_type: string;
+  file_size_bytes: number;
+  parse_status: CvParseStatus;
+  parse_error: string;
+  parse_method: 'text_layer' | 'ai_structured' | 'regex_fallback' | null;
+  parse_confidence: number | null;
+  parsed_json: ParsedCvPayload;
+  parsed_at: string | null;
+  is_default: boolean;
+  expires_at: string;
+  created_at: string;
+}
+
+export interface CandidateRecord {
+  id: string;
+  user_id: string | null;
+  full_name: string;
+  email: string | null;
+  phone: string;
+  location: string;
+  postcode_area: string;
+  headline: string;
+  current_title: string;
+  years_experience: number | null;
+  skills: string[];
+  certifications: string[];
+  methodologies: string[];
+  sectors: string[];
+  work_preference: WorkPreference;
+  salary_expectation: number | null;
+  day_rate_expectation: number | null;
+  notice_period: string;
+  right_to_work_uk: boolean | null;
+  summary: string;
+  parsed_profile: {
+    employment_history?: ParsedCvEmployment[];
+    education?: ParsedCvEducation[];
+    manually_edited_fields?: string[];
+  };
+  source: 'self_signup' | 'admin_upload' | 'csv_import' | 'employer_added';
+  lawful_basis: 'consent' | 'legitimate_interest' | 'contract';
+  visible_to_employers: boolean;
+  opted_out: boolean;
+  status: 'active' | 'archived' | 'do_not_contact';
+  created_at: string;
+  updated_at: string;
+}
+
+export interface JobApplicationRecord {
+  id: string;
+  job_id: string;
+  cv_id: string | null;
+  status: JobApplicationStatus;
+  cover_note: string;
+  screening_answers: Array<{ question: string; answer: string }>;
+  consent_given_at: string;
+  status_changed_at: string;
+  created_at: string;
+  jobs?: {
+    id: string;
+    title: string;
+    slug: string;
+    company: string;
+    location: string;
+    region: string;
+    job_type: JobType;
+    employers?: { name: string } | null;
+  } | null;
+  cvs?: {
+    original_name: string;
+    file_name: string;
+  } | null;
 }
 
 export interface Certification {

@@ -7,10 +7,12 @@ import {
   Download,
   FileText,
   Kanban,
+  LayoutDashboard,
   LogOut,
   Menu,
   Settings,
   Shield,
+  Sparkles,
   Trash2,
   User as UserIcon,
   Wrench,
@@ -21,24 +23,35 @@ import { ADMIN_ROLES } from '../components/RouteGuards';
 import { JobBoard } from '../components/JobBoard';
 import { PageMeta } from '../components/PageMeta';
 import { EmptyState } from '../components/ui/EmptyState';
+import { OverviewView } from '../components/dashboard/OverviewView';
+import { CvManagerView } from '../components/dashboard/CvManagerView';
+import { ApplicationsView } from '../components/dashboard/ApplicationsView';
+import { CandidateProfileView } from '../components/dashboard/CandidateProfileView';
 import { callEdgeFunction, getPublicSupabaseConfig, getSupabaseBrowserClient } from '../../lib/supabase/client';
-import { PM_METHODOLOGIES, PM_SECTORS } from '../../lib/validation/schemas';
-import type { WorkPreference } from '../../lib/supabase/types';
+import type { ToolRegistryItem } from '../../lib/supabase/types';
 
 const SIDEBAR_ITEMS = [
-  { to: '/dashboard', label: 'Jobs', icon: Briefcase, end: true },
+  { to: '/dashboard', label: 'Overview', icon: LayoutDashboard, end: true },
+  { to: '/dashboard/jobs', label: 'Recommended Jobs', icon: Briefcase, end: false },
   { to: '/dashboard/saved', label: 'Saved Jobs', icon: Bookmark, end: false },
-  { to: '/dashboard/applications', label: 'Applications', icon: Kanban, end: false },
-  { to: '/dashboard/cv', label: 'CV Optimiser', icon: FileText, end: false },
-  { to: '/dashboard/alerts', label: 'Alerts', icon: Bell, end: false },
-  { to: '/dashboard/tools', label: 'Tools', icon: Wrench, end: false },
+  { to: '/dashboard/applications', label: 'My Applications', icon: Kanban, end: false },
+  { to: '/dashboard/cv', label: 'CV Manager', icon: FileText, end: false },
+  { to: '/dashboard/optimiser', label: 'CV Optimiser', icon: Sparkles, end: false },
+  { to: '/dashboard/alerts', label: 'Job Alerts', icon: Bell, end: false },
+  { to: '/dashboard/tools', label: 'Career Tools', icon: Wrench, end: false },
   { to: '/dashboard/profile', label: 'Profile', icon: UserIcon, end: false },
   { to: '/dashboard/settings', label: 'Settings', icon: Settings, end: false },
 ];
 
 function SavedJobsView() {
   const { user } = useAuth();
-  const [rows, setRows] = useState<Array<{ id: string; created_at: string; jobs: { title: string; company: string; location: string; apply_url: string } | null }>>([]);
+  const [rows, setRows] = useState<
+    Array<{
+      id: string;
+      created_at: string;
+      jobs: { title: string; slug: string; company: string; location: string; apply_url: string } | null;
+    }>
+  >([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -46,7 +59,7 @@ function SavedJobsView() {
     const supabase = getSupabaseBrowserClient();
     supabase
       .from('saved_jobs')
-      .select('id, created_at, jobs(title, company, location, apply_url)')
+      .select('id, created_at, jobs(title, slug, company, location, apply_url)')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .then(({ data }) => {
@@ -63,6 +76,7 @@ function SavedJobsView() {
 
   return (
     <div className="space-y-4">
+      <PageMeta title="Saved Jobs — PMJobsUK" noindex />
       <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
         <h1 className="text-xl font-bold text-white">Saved Jobs</h1>
         <p className="mt-1 text-xs text-blue-100">Roles bookmarked to your private UK candidate shortlist.</p>
@@ -70,33 +84,51 @@ function SavedJobsView() {
       {loading ? (
         <div className="h-32 rounded-lg border border-blue-200 bg-white animate-pulse" />
       ) : rows.length === 0 ? (
-        <div className="rounded-lg border border-blue-200 bg-white p-8 text-center">
-          <p className="text-sm font-medium text-slate-900">No saved roles yet</p>
-          <p className="mt-1 text-xs text-slate-600">Save roles from the UK Job Board to review or track them here.</p>
-          <Link
-            to="/dashboard"
-            className="mt-4 inline-block rounded-md bg-blue-900 px-4 py-2 text-xs font-medium text-white hover:bg-blue-950"
-          >
-            Browse UK jobs
-          </Link>
-        </div>
+        <EmptyState
+          icon={Bookmark}
+          title="No saved roles yet"
+          description="Save roles from the UK Job Board to review or apply later."
+          action={
+            <Link
+              to="/dashboard/jobs"
+              className="rounded-md bg-blue-900 px-4 py-2 text-xs font-medium text-white hover:bg-blue-950"
+            >
+              Browse UK jobs
+            </Link>
+          }
+        />
       ) : (
         <div className="divide-y divide-blue-100 rounded-lg border border-blue-200 bg-white">
           {rows.map((r) => (
             <div key={r.id} className="flex items-center justify-between gap-4 p-4 hover:bg-blue-50/40">
               <div>
-                <p className="text-sm font-semibold text-slate-900">{r.jobs?.title || 'Saved Listing'}</p>
+                <Link
+                  to={r.jobs?.slug ? `/jobs/${r.jobs.slug}` : '/dashboard/jobs'}
+                  className="text-sm font-semibold text-blue-950 hover:underline"
+                >
+                  {r.jobs?.title || 'Saved Listing'}
+                </Link>
                 <p className="text-xs text-slate-600">
                   {r.jobs?.company} · {r.jobs?.location}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => removeSaved(r.id)}
-                className="rounded-md border border-blue-300 px-3 py-1.5 text-xs font-medium text-blue-900 hover:bg-blue-50"
-              >
-                Remove
-              </button>
+              <div className="flex items-center gap-2">
+                {r.jobs?.slug && (
+                  <Link
+                    to={`/jobs/${r.jobs.slug}`}
+                    className="rounded-md bg-blue-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-950"
+                  >
+                    View role
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={() => removeSaved(r.id)}
+                  className="rounded-md border border-blue-300 px-3 py-1.5 text-xs font-medium text-blue-900 hover:bg-blue-50"
+                >
+                  Remove
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -105,90 +137,82 @@ function SavedJobsView() {
   );
 }
 
-function ApplicationsView() {
-  const { user } = useAuth();
-  const [apps, setApps] = useState<Array<{ id: string; title: string; company: string; status: string; created_at: string }>>([]);
+function CandidateToolsView() {
+  const [tools, setTools] = useState<ToolRegistryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user) return;
     const supabase = getSupabaseBrowserClient();
     supabase
-      .from('applications')
-      .select('id, title, company, status, created_at')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
+      .from('tools')
+      .select('*')
+      .eq('is_enabled', true)
+      .in('audience', ['candidate', 'both'])
+      .order('sort_order', { ascending: true })
       .then(({ data }) => {
-        setApps(data || []);
+        setTools((data as ToolRegistryItem[]) || []);
         setLoading(false);
       });
-  }, [user]);
+  }, []);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      <PageMeta title="Candidate Career Tools — PMJobsUK" noindex />
       <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
-        <h1 className="text-xl font-bold text-white">Applications Tracker</h1>
+        <h1 className="text-xl font-bold text-white">Candidate PM Career Tools</h1>
         <p className="mt-1 text-xs text-blue-100">
-          Your private application pipeline (Saved, Applied, Interview, Offer, Rejected).
+          Tools registered for signed-in UK Project Management candidates.
         </p>
       </div>
+
       {loading ? (
         <div className="h-32 rounded-lg border border-blue-200 bg-white animate-pulse" />
-      ) : apps.length === 0 ? (
-        <div className="rounded-lg border border-blue-200 bg-white p-8 text-center">
-          <p className="text-sm font-medium text-slate-900">Your application pipeline is empty</p>
-          <p className="mt-1 text-xs text-slate-600">
-            Track UK PM applications, follow-up dates, and interview notes. Full Kanban board arrives in Step 7.
-          </p>
-        </div>
+      ) : tools.length === 0 ? (
+        <EmptyState
+          icon={Wrench}
+          title="No candidate tools currently enabled"
+          description="Explore public UK salary and certification tools while candidate tools are configured."
+          action={
+            <Link
+              to="/tools"
+              className="rounded-md bg-blue-900 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-950"
+            >
+              Open public tools hub
+            </Link>
+          }
+        />
       ) : (
-        <div className="divide-y divide-blue-100 rounded-lg border border-blue-200 bg-white">
-          {apps.map((app) => (
-            <div key={app.id} className="flex items-center justify-between p-4 text-sm hover:bg-blue-50/40">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {tools.map((tool) => (
+            <div
+              key={tool.id}
+              className="flex flex-col justify-between rounded-lg border border-blue-200 bg-white p-5 space-y-3"
+            >
               <div>
-                <p className="font-semibold text-slate-900">{app.title}</p>
-                <p className="text-xs text-slate-600">{app.company}</p>
+                <h2 className="text-sm font-bold text-blue-950">{tool.name}</h2>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">{tool.description}</p>
               </div>
-              <span className="font-mono text-xs font-medium capitalize text-blue-900">{app.status}</span>
+              <div>
+                <Link
+                  to={tool.route_path}
+                  className="inline-block rounded-md bg-blue-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-950"
+                >
+                  Open tool
+                </Link>
+              </div>
             </div>
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-function CvOptimiserShell() {
-  const { profile } = useAuth();
-  return (
-    <div className="space-y-6">
-      <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
-        <h1 className="text-xl font-bold text-white">CV Optimiser</h1>
-        <p className="mt-1 text-xs text-blue-100">
-          Private PDF/DOCX upload to Supabase Storage (<span className="font-mono">cvs/{profile?.id}/...</span>) with UK PM ATS scoring.
-        </p>
-      </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-lg border border-blue-200 bg-white p-5">
-          <p className="text-xs font-semibold text-blue-900">Monthly AI Analyses Used</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-            {profile?.cv_analyses_this_month ?? 0} / 15
-          </p>
-          <p className="mt-1 text-xs text-slate-600">Reset monthly · Step 6 wires upload & scorecard</p>
-        </div>
-        <div className="rounded-lg border border-blue-200 bg-white p-5">
-          <p className="text-xs font-semibold text-blue-900">Private Storage Bucket</p>
-          <p className="mt-2 font-mono text-sm font-semibold text-slate-900">cvs (5MB max, PDF/DOCX)</p>
-          <p className="mt-1 text-xs text-slate-600">User-scoped RLS enforced; auto-purged after 30 days</p>
-        </div>
-      </div>
     </div>
   );
 }
 
 function AlertsShell() {
   const { user } = useAuth();
-  const [alerts, setAlerts] = useState<Array<{ id: string; name: string; keywords: string; frequency: string; is_active: boolean }>>([]);
+  const [alerts, setAlerts] = useState<
+    Array<{ id: string; name: string; keywords: string; frequency: string; is_active: boolean }>
+  >([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -206,6 +230,7 @@ function AlertsShell() {
 
   return (
     <div className="space-y-4">
+      <PageMeta title="Job Alerts — PMJobsUK" noindex />
       <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
         <h1 className="text-xl font-bold text-white">Job Alerts</h1>
         <p className="mt-1 text-xs text-blue-100">Instant, daily, or weekly UK PM role email digests.</p>
@@ -213,12 +238,11 @@ function AlertsShell() {
       {loading ? (
         <div className="h-32 rounded-lg border border-blue-200 bg-white animate-pulse" />
       ) : alerts.length === 0 ? (
-        <div className="rounded-lg border border-blue-200 bg-white p-8 text-center">
-          <p className="text-sm font-medium text-slate-900">No job alerts configured</p>
-          <p className="mt-1 text-xs text-slate-600">
-            Alert creation and scheduled SMTP digests will be enabled in Step 5.
-          </p>
-        </div>
+        <EmptyState
+          icon={Bell}
+          title="No job alerts configured"
+          description="Custom email job alerts and digest schedules activate in Phase 7."
+        />
       ) : (
         <div className="divide-y divide-blue-100 rounded-lg border border-blue-200 bg-white">
           {alerts.map((a) => (
@@ -238,218 +262,38 @@ function AlertsShell() {
   );
 }
 
-function ProfileView() {
-  const { profile, updateProfileDetails } = useAuth();
-  const navigate = useNavigate();
-
-  const [fullName, setFullName] = useState(profile?.full_name || '');
-  const [currentTitle, setCurrentTitle] = useState(profile?.current_title || '');
-  const [yearsExp, setYearsExp] = useState(String(profile?.years_experience ?? 0));
-  const [location, setLocation] = useState(profile?.location || '');
-  const [postcodeArea, setPostcodeArea] = useState(profile?.postcode_area || '');
-  const [radiusMiles, setRadiusMiles] = useState(profile?.search_radius_miles ?? 25);
-  const [workPref, setWorkPref] = useState<WorkPreference>(profile?.work_preference || 'both');
-  const [salaryMin, setSalaryMin] = useState(profile?.target_salary_min ? String(profile.target_salary_min) : '');
-  const [dayRateMin, setDayRateMin] = useState(profile?.target_day_rate_min ? String(profile.target_day_rate_min) : '');
-  const [sectors, setSectors] = useState<string[]>(profile?.sectors || []);
-  const [methodologies, setMethodologies] = useState<string[]>(profile?.methodologies || []);
-  const [saving, setSaving] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
-
-  function toggleItem(list: string[], setter: (val: string[]) => void, item: string) {
-    setter(list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
-  }
-
-  async function handleSave(e: React.FormEvent) {
-    e.preventDefault();
-    setFeedback(null);
-    setSaving(true);
-    const res = await updateProfileDetails({
-      full_name: fullName,
-      current_title: currentTitle,
-      years_experience: Number.parseInt(yearsExp || '0', 10),
-      location,
-      postcode_area: postcodeArea,
-      search_radius_miles: radiusMiles,
-      work_preference: workPref,
-      target_salary_min: salaryMin ? Number.parseInt(salaryMin, 10) : null,
-      target_day_rate_min: dayRateMin ? Number.parseInt(dayRateMin, 10) : null,
-      sectors,
-      methodologies,
-    });
-    setSaving(false);
-    setFeedback(res.error ? res.error : 'Profile details updated.');
-  }
-
+function CvOptimiserShell() {
+  const { profile } = useAuth();
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-blue-900 px-6 py-4 text-white">
-        <div>
-          <h1 className="text-xl font-bold text-white">Candidate Profile</h1>
-          <p className="mt-1 text-xs text-blue-100">
-            Account email: <span className="font-mono text-white">{profile?.email}</span> · Role:{' '}
-            <span className="font-mono text-white">{profile?.role}</span>
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => navigate('/onboarding')}
-          className="rounded-md bg-white px-3.5 py-2 text-xs font-semibold text-blue-900 hover:bg-blue-50"
-        >
-          Re-run onboarding wizard
-        </button>
+      <PageMeta title="CV Optimiser — PMJobsUK" noindex />
+      <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
+        <h1 className="text-xl font-bold text-white">CV Optimiser</h1>
+        <p className="mt-1 text-xs text-blue-100">
+          ATS scoring, keyword gap check, and UK PM achievement bullet coaching.
+        </p>
       </div>
-
-      <form onSubmit={handleSave} className="space-y-6 rounded-lg border border-blue-200 bg-white p-6">
-        {feedback && (
-          <p className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-900">
-            {feedback}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="rounded-lg border border-blue-200 bg-white p-5">
+          <p className="text-xs font-semibold text-blue-900">Monthly AI Analyses Used</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
+            {profile?.cv_analyses_this_month ?? 0} / 15
           </p>
-        )}
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-xs font-medium text-slate-700">Full name</label>
-            <input
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-700">Current title</label>
-            <input
-              type="text"
-              value={currentTitle}
-              onChange={(e) => setCurrentTitle(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-700">Years experience</label>
-            <input
-              type="number"
-              min={0}
-              max={60}
-              value={yearsExp}
-              onChange={(e) => setYearsExp(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-800 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-700">Work preference</label>
-            <select
-              value={workPref}
-              onChange={(e) => setWorkPref(e.target.value as WorkPreference)}
-              className="mt-1.5 w-full rounded-md border border-blue-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
-            >
-              <option value="perm">Permanent only</option>
-              <option value="contract">Contract only</option>
-              <option value="both">Permanent & Contract</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-700">UK Location</label>
-            <input
-              type="text"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-slate-700">Postcode area</label>
-              <input
-                type="text"
-                value={postcodeArea}
-                onChange={(e) => setPostcodeArea(e.target.value.toUpperCase())}
-                className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-700">Radius (miles)</label>
-              <input
-                type="number"
-                min={0}
-                max={250}
-                value={radiusMiles}
-                onChange={(e) => setRadiusMiles(Number.parseInt(e.target.value || '25', 10))}
-                className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-800 focus:outline-none"
-              />
-            </div>
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-700">Target min salary (£/yr)</label>
-            <input
-              type="number"
-              value={salaryMin}
-              onChange={(e) => setSalaryMin(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-800 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-700">Target min day rate (£/day)</label>
-            <input
-              type="number"
-              value={dayRateMin}
-              onChange={(e) => setDayRateMin(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-800 focus:outline-none"
-            />
-          </div>
+          <p className="mt-1 text-xs text-slate-600">Scorecards & target job comparison arrive in Phase 7.</p>
         </div>
-
-        <div>
-          <p className="text-xs font-medium text-slate-700">Sectors</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {PM_SECTORS.map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => toggleItem(sectors, setSectors, s)}
-                className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
-                  sectors.includes(s)
-                    ? 'border-blue-900 bg-blue-50 text-blue-900'
-                    : 'border-blue-200 text-slate-700 hover:bg-blue-50/50'
-                }`}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <p className="text-xs font-medium text-slate-700">Methodologies</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {PM_METHODOLOGIES.map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => toggleItem(methodologies, setMethodologies, m)}
-                className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
-                  methodologies.includes(m)
-                    ? 'border-blue-900 bg-blue-900 text-white'
-                    : 'border-blue-200 text-slate-700 hover:bg-blue-50/50'
-                }`}
-              >
-                {m}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex justify-end border-t border-blue-100 pt-4">
-          <button
-            type="submit"
-            disabled={saving}
-            className="rounded-md bg-blue-900 px-5 py-2 text-xs font-medium text-white hover:bg-blue-950 disabled:opacity-50"
+        <div className="rounded-lg border border-blue-200 bg-white p-5 space-y-2">
+          <p className="text-xs font-semibold text-blue-900">Upload & Parse Your CV First</p>
+          <p className="text-xs text-slate-600">
+            Store your PDF or DOCX CVs in CV Manager now so they are ready for both direct job applications and ATS optimisation.
+          </p>
+          <Link
+            to="/dashboard/cv"
+            className="inline-block rounded-md bg-blue-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-950"
           >
-            {saving ? 'Saving...' : 'Save profile'}
-          </button>
+            Go to CV Manager
+          </Link>
         </div>
-      </form>
+      </div>
     </div>
   );
 }
@@ -542,6 +386,7 @@ function SettingsView() {
 
   return (
     <div className="space-y-6">
+      <PageMeta title="Account Settings & UK GDPR — PMJobsUK" noindex />
       <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
         <h1 className="text-xl font-bold text-white">Account Settings & UK GDPR</h1>
         <p className="mt-1 text-xs text-blue-100">
@@ -723,11 +568,12 @@ export function DashboardLayout() {
       {/* Main Content Area */}
       <div className="min-w-0 flex-1 p-6 lg:p-8">
         <Routes>
+          <Route index element={<OverviewView />} />
           <Route
-            index
+            path="jobs"
             element={
               <div className="space-y-5">
-                <PageMeta title="Candidate Dashboard" noindex />
+                <PageMeta title="Recommended UK PM Jobs — Dashboard" noindex />
                 <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
                   <h1 className="text-xl font-bold text-white">Recommended UK PM Roles</h1>
                   <p className="mt-1 text-xs text-blue-200">
@@ -740,36 +586,11 @@ export function DashboardLayout() {
           />
           <Route path="saved" element={<SavedJobsView />} />
           <Route path="applications" element={<ApplicationsView />} />
-          <Route path="cv" element={<CvOptimiserShell />} />
+          <Route path="cv" element={<CvManagerView />} />
+          <Route path="optimiser" element={<CvOptimiserShell />} />
           <Route path="alerts" element={<AlertsShell />} />
-          <Route
-            path="tools"
-            element={
-              <div className="space-y-5">
-                <PageMeta title="Career Tools — Dashboard" noindex />
-                <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
-                  <h1 className="text-xl font-bold text-white">Candidate PM Career Tools</h1>
-                  <p className="mt-1 text-xs text-blue-200">
-                    CV optimiser, cover letter generator, interview prep, and certification tracker.
-                  </p>
-                </div>
-                <EmptyState
-                  icon={Wrench}
-                  title="Candidate tools hub ready"
-                  description="Interactive candidate career tools will connect to your saved CVs and profile here."
-                  action={
-                    <Link
-                      to="/tools"
-                      className="rounded-md bg-blue-900 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-950"
-                    >
-                      View public tools
-                    </Link>
-                  }
-                />
-              </div>
-            }
-          />
-          <Route path="profile" element={<ProfileView />} />
+          <Route path="tools" element={<CandidateToolsView />} />
+          <Route path="profile" element={<CandidateProfileView />} />
           <Route path="settings" element={<SettingsView />} />
         </Routes>
       </div>

@@ -10,7 +10,15 @@ import { JobDetailPage } from './pages/JobDetailPage';
 import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage } from './pages/AuthPages';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { DashboardLayout } from './pages/DashboardLayout';
-import { EmployerOverviewPage, EmployerRegisterPage, EmployerSectionPage } from './pages/EmployerPages';
+import {
+  EmployerOverviewPage,
+  EmployerRegisterPage,
+  EmployerSettingsPage,
+  EmployerTeamPage,
+} from './pages/EmployerPages';
+import { EmployerJobsView } from './components/employer/EmployerJobsView';
+import { EmployerApplicantsView } from './components/employer/EmployerApplicantsView';
+import { EmployerProfileView } from './components/employer/EmployerProfileView';
 import {
   AdminModulePlaceholder,
   AdminOverviewPage,
@@ -75,48 +83,22 @@ export default function App() {
             <Route
               path="jobs"
               element={
-                <EmployerSectionPage
-                  title="Manage Jobs"
-                  description="Draft, submit, pause, and close UK PM job postings."
-                />
+                <RequireEmployer requireApproved>
+                  <EmployerJobsView />
+                </RequireEmployer>
               }
             />
             <Route
               path="applicants"
               element={
-                <EmployerSectionPage
-                  title="Applicants Pipeline"
-                  description="Review candidate applications, screening answers, and CVs."
-                />
+                <RequireEmployer requireApproved>
+                  <EmployerApplicantsView />
+                </RequireEmployer>
               }
             />
-            <Route
-              path="profile"
-              element={
-                <EmployerSectionPage
-                  title="Company Profile"
-                  description="Manage your UK organisation details and logo."
-                />
-              }
-            />
-            <Route
-              path="team"
-              element={
-                <EmployerSectionPage
-                  title="Team Members"
-                  description="Employer account owner and recruiter access."
-                />
-              }
-            />
-            <Route
-              path="settings"
-              element={
-                <EmployerSectionPage
-                  title="Employer Settings"
-                  description="Notification preferences and quota overview."
-                />
-              }
-            />
+            <Route path="profile" element={<EmployerProfileView />} />
+            <Route path="team" element={<EmployerTeamPage />} />
+            <Route path="settings" element={<EmployerSettingsPage />} />
           </Route>
 
           {/* Admin Console Shell */}
