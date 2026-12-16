@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Search, ShieldCheck, Users } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Activity, Search, ShieldCheck, Users } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { callEdgeFunction } from '../../lib/supabase/client';
+import { PageMeta } from '../components/PageMeta';
+import { DataTable, type DataTableColumn } from '../components/ui/DataTable';
+import { EmptyState } from '../components/ui/EmptyState';
+import { StatusBadge } from '../components/ui/StatusBadge';
+import { callEdgeFunction, isSupabaseClientConfigured } from '../../lib/supabase/client';
 import type { UserRole } from '../../lib/supabase/types';
 
 interface AdminUserRow {
@@ -18,12 +23,49 @@ interface AdminUserRow {
   created_at: string;
 }
 
-const ALL_ROLES: UserRole[] = ['user', 'support', 'editor', 'admin', 'super_admin'];
+interface HealthCheckResult {
+  ok: boolean;
+  service: string;
+  supabaseConfigured: boolean;
+  encryptionKeyConfigured: boolean;
+}
 
-export function AdminPage() {
+const ALL_ROLES: UserRole[] = ['user', 'employer', 'support', 'editor', 'admin', 'super_admin'];
+
+export function AdminOverviewPage() {
   const { profile } = useAuth();
+  return (
+    <div className="space-y-6">
+      <PageMeta title="Admin Dashboard" noindex />
+      <div className="flex flex-col justify-between gap-4 rounded-lg bg-blue-900 px-6 py-6 text-white sm:flex-row sm:items-end">
+        <div>
+          <p className="text-xs font-medium text-blue-200">Operations Console</p>
+          <h1 className="mt-1 text-2xl font-bold text-white">PMJobsUK Admin Dashboard</h1>
+          <p className="mt-1 text-sm text-blue-100">
+            Signed in as <span className="font-mono text-white">{profile?.email}</span> · Role:{' '}
+            <span className="font-mono font-semibold text-white">{profile?.role}</span>
+          </p>
+        </div>
+        <div className="inline-flex items-center gap-2 text-xs text-blue-200">
+          <ShieldCheck className="h-4 w-4 text-teal-300" />
+          <span>Server-verified role enforcement</span>
+        </div>
+      </div>
+
+      <EmptyState
+        icon={ShieldCheck}
+        title="Admin workspace shell ready"
+        description="Use the grouped sidebar to manage Users and view System Health. Job Sources, Employer Approvals, Candidate Bulk CV Upload, CMS Pages, and Audit Logs activate across Phases 2–7."
+      />
+    </div>
+  );
+}
+
+export function AdminUsersPage() {
+  const { profile } = useAuth();
+  const [searchParams] = useSearchParams();
   const [users, setUsers] = useState<AdminUserRow[]>([]);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(searchParams.get('q') || '');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
@@ -44,8 +86,8 @@ export function AdminPage() {
   }, []);
 
   useEffect(() => {
-    loadUsers();
-  }, [loadUsers]);
+    loadUsers(searchParams.get('q') || '');
+  }, [loadUsers, searchParams]);
 
   async function handleToggleSuspend(target: AdminUserRow) {
     setActionMsg(null);
@@ -81,24 +123,100 @@ export function AdminPage() {
   const canSuspend = profile?.role === 'admin' || profile?.role === 'super_admin';
   const canChangeRole = profile?.role === 'admin' || profile?.role === 'super_admin';
 
-  return (
-    <div className="mx-auto w-full max-w-6xl flex-1 px-6 py-8 space-y-8">
-      <div className="flex flex-col justify-between gap-4 rounded-lg bg-blue-900 px-6 py-6 text-white sm:flex-row sm:items-end">
+  const columns: DataTableColumn<AdminUserRow>[] = [
+    {
+      key: 'user',
+      header: 'User',
+      render: (u) => (
         <div>
-          <p className="text-xs font-medium text-blue-200">Server-Side Role Protected</p>
-          <h1 className="mt-1 text-2xl font-bold text-white">PMJobsUK Admin Console</h1>
-          <p className="mt-1 text-sm text-blue-100">
-            Signed in as <span className="font-mono text-white">{profile?.email}</span> · Role:{' '}
-            <span className="font-mono font-semibold text-white">{profile?.role}</span>
-          </p>
+          <p className="font-semibold text-slate-900">{u.full_name || '—'}</p>
+          <p className="font-mono text-slate-600">{u.email}</p>
         </div>
-        <div className="inline-flex items-center gap-2 text-xs text-blue-200">
-          <ShieldCheck className="h-4 w-4 text-white" />
-          <span>Verified via <span className="font-mono text-white">admin-users</span> Edge Function</span>
+      ),
+    },
+    {
+      key: 'profile',
+      header: 'PM Profile',
+      render: (u) => (
+        <span className="text-slate-600">
+          {u.current_title || 'Onboarding pending'} · {u.location || 'UK'}
+        </span>
+      ),
+    },
+    {
+      key: 'role',
+      header: 'Role',
+      render: (u) =>
+        canChangeRole &&
+        u.id !== profile?.id &&
+        (profile?.role === 'super_admin' || (u.role !== 'admin' && u.role !== 'super_admin')) ? (
+          <select
+            aria-label={`Role for ${u.email}`}
+            value={u.role}
+            onChange={(e) => handleRoleChange(u, e.target.value as UserRole)}
+            className="rounded border border-blue-300 bg-white px-2 py-1 font-mono text-xs text-blue-950 focus:border-blue-800 focus:outline-none"
+          >
+            {(profile?.role === 'super_admin'
+              ? ALL_ROLES
+              : (['user', 'employer', 'support', 'editor'] as UserRole[])
+            ).map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <span className="font-mono text-blue-950">{u.role}</span>
+        ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (u) => (
+        <StatusBadge
+          label={u.is_suspended ? 'Suspended' : 'Active'}
+          tone={u.is_suspended ? 'danger' : 'success'}
+        />
+      ),
+    },
+    {
+      key: 'cvRuns',
+      header: 'CV Runs',
+      align: 'right',
+      render: (u) => <span className="font-mono text-slate-700 tabular-nums">{u.cv_analyses_this_month}</span>,
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      align: 'right',
+      render: (u) =>
+        canSuspend && u.id !== profile?.id ? (
+          <button
+            type="button"
+            onClick={() => handleToggleSuspend(u)}
+            className="rounded border border-blue-300 px-2.5 py-1 text-xs font-medium text-blue-900 hover:bg-blue-50"
+          >
+            {u.is_suspended ? 'Unsuspend' : 'Suspend'}
+          </button>
+        ) : (
+          <span className="text-slate-400">Read-only</span>
+        ),
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <PageMeta title="Users — Admin" noindex />
+      <div className="rounded-lg bg-blue-900 px-6 py-5 text-white">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-xs font-medium text-blue-200">Identity & Access Control</p>
+            <h1 className="mt-1 text-xl font-bold text-white">Registered Accounts</h1>
+          </div>
+          <span className="font-mono text-xs text-blue-200 tabular-nums">{users.length} users</span>
         </div>
       </div>
 
-      {/* Search Bar */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -136,94 +254,94 @@ export function AdminPage() {
         </div>
       )}
 
-      {/* Users Table */}
-      <section className="overflow-hidden rounded-lg border border-blue-200 bg-white">
-        <div className="flex items-center justify-between bg-blue-900 px-6 py-4 text-white">
-          <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-blue-200" />
-            <h2 className="text-sm font-semibold text-white">Registered Accounts</h2>
-          </div>
-          <span className="font-mono text-xs text-blue-200 tabular-nums">{users.length} users</span>
-        </div>
+      <div className="overflow-hidden rounded-lg border border-blue-200 bg-white">
+        <DataTable
+          columns={columns}
+          rows={users}
+          rowKey={(u) => u.id}
+          loading={loading}
+          emptyState={
+            <EmptyState
+              icon={Users}
+              title="No matching user accounts"
+              description="No user accounts matched your search query."
+            />
+          }
+        />
+      </div>
+    </div>
+  );
+}
 
+export function AdminSystemHealthPage() {
+  const [health, setHealth] = useState<HealthCheckResult | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/health')
+      .then((res) => res.json())
+      .then((data) => setHealth(data as HealthCheckResult))
+      .catch(() => setHealth(null))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const checks = [
+    { name: 'VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY', present: isSupabaseClientConfigured() },
+    { name: 'Server Supabase Admin Connection', present: Boolean(health?.supabaseConfigured) },
+    { name: 'ENCRYPTION_KEY (Server AES-256-GCM)', present: Boolean(health?.encryptionKeyConfigured) },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <PageMeta title="System Health — Admin" noindex />
+      <div className="rounded-lg bg-blue-900 px-6 py-5 text-white">
+        <p className="text-xs font-medium text-blue-200">Runtime Diagnostics</p>
+        <h1 className="mt-1 text-xl font-bold text-white">System Health & Environment Readiness</h1>
+        <p className="mt-1 text-xs text-blue-100">
+          Reports present/missing configuration status only. Secret values are never exposed.
+        </p>
+      </div>
+
+      <div className="overflow-hidden rounded-lg border border-blue-200 bg-white">
+        <div className="border-b border-blue-100 bg-blue-50/50 px-6 py-3 flex items-center gap-2 text-xs font-semibold text-blue-950">
+          <Activity className="h-4 w-4 text-blue-900" />
+          <span>Environment Checks</span>
+        </div>
         {loading ? (
           <div className="p-6">
-            <div className="h-32 rounded bg-blue-50 animate-pulse" />
+            <div className="h-24 rounded bg-blue-50 animate-pulse" />
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-blue-950 bg-blue-800 text-xs font-semibold text-white">
-                <tr>
-                  <th className="px-5 py-3">User</th>
-                  <th className="px-5 py-3">PM Profile</th>
-                  <th className="px-5 py-3">Role</th>
-                  <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3 text-right">CV Runs</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-blue-100">
-                {users.map((u) => (
-                  <tr key={u.id} className="hover:bg-blue-50/40">
-                    <td className="px-5 py-3">
-                      <p className="text-xs font-semibold text-slate-900">{u.full_name || '—'}</p>
-                      <p className="font-mono text-xs text-slate-600">{u.email}</p>
-                    </td>
-                    <td className="px-5 py-3 text-xs text-slate-600">
-                      {u.current_title || 'Onboarding pending'} · {u.location || 'UK'}
-                    </td>
-                    <td className="px-5 py-3">
-                      {canChangeRole &&
-                      u.id !== profile?.id &&
-                      (profile?.role === 'super_admin' || (u.role !== 'admin' && u.role !== 'super_admin')) ? (
-                        <select
-                          aria-label={`Role for ${u.email}`}
-                          value={u.role}
-                          onChange={(e) => handleRoleChange(u, e.target.value as UserRole)}
-                          className="rounded border border-blue-300 bg-white px-2 py-1 font-mono text-xs text-blue-950 focus:border-blue-800 focus:outline-none"
-                        >
-                          {(profile?.role === 'super_admin'
-                            ? ALL_ROLES
-                            : (['user', 'support', 'editor'] as UserRole[])
-                          ).map((r) => (
-                            <option key={r} value={r}>
-                              {r}
-                            </option>
-                          ))}
-                        </select>
-                      ) : (
-                        <span className="font-mono text-xs text-blue-950">{u.role}</span>
-                      )}
-                    </td>
-                    <td className="px-5 py-3 text-xs">
-                      <span className={u.is_suspended ? 'font-medium text-red-700' : 'font-medium text-emerald-700'}>
-                        {u.is_suspended ? 'Suspended' : 'Active'}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3 text-right font-mono text-xs text-slate-700 tabular-nums">
-                      {u.cv_analyses_this_month}
-                    </td>
-                    <td className="px-5 py-3 text-right">
-                      {canSuspend && u.id !== profile?.id ? (
-                        <button
-                          type="button"
-                          onClick={() => handleToggleSuspend(u)}
-                          className="rounded border border-blue-300 px-2.5 py-1 text-xs font-medium text-blue-900 hover:bg-blue-50"
-                        >
-                          {u.is_suspended ? 'Unsuspend' : 'Suspend'}
-                        </button>
-                      ) : (
-                        <span className="text-xs text-slate-400">Read-only</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="divide-y divide-blue-100">
+            {checks.map((item) => (
+              <div key={item.name} className="flex items-center justify-between px-6 py-4 text-xs">
+                <span className="font-mono text-slate-800">{item.name}</span>
+                <StatusBadge
+                  label={item.present ? 'Present' : 'Missing'}
+                  tone={item.present ? 'success' : 'warning'}
+                />
+              </div>
+            ))}
           </div>
         )}
-      </section>
+      </div>
+    </div>
+  );
+}
+
+export function AdminModulePlaceholder({ title, phase }: { title: string; phase: string }) {
+  return (
+    <div className="space-y-6">
+      <PageMeta title={`${title} — Admin`} noindex />
+      <div className="rounded-lg bg-blue-900 px-6 py-5 text-white">
+        <p className="text-xs font-medium text-blue-200">Admin Module</p>
+        <h1 className="mt-1 text-xl font-bold text-white">{title}</h1>
+      </div>
+      <EmptyState
+        icon={ShieldCheck}
+        title={`${title} module scheduled for ${phase}`}
+        description="This admin workspace is wired into the role-protected admin shell and will connect to its server endpoints in that phase."
+      />
     </div>
   );
 }

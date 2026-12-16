@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient, type User } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 
-export type AppRole = 'user' | 'support' | 'editor' | 'admin' | 'super_admin';
+export type AppRole = 'user' | 'employer' | 'support' | 'editor' | 'admin' | 'super_admin';
 
 export interface AuthProfile {
   id: string;

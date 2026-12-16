@@ -6,7 +6,7 @@ import {
   getSupabaseBrowserClient,
   isSupabaseClientConfigured,
 } from '../../lib/supabase/client';
-import type { Profile, WorkPreference } from '../../lib/supabase/types';
+import type { EmployerMember, Profile, WorkPreference } from '../../lib/supabase/types';
 
 export interface PublicSiteConfig {
   site_name: string;
@@ -36,6 +36,7 @@ interface AuthContextValue {
   session: Session | null;
   user: User | null;
   profile: Profile | null;
+  employerMember: EmployerMember | null;
   publicConfig: PublicSiteConfig;
   passwordRecoveryPending: boolean;
   suspendedNotice: string | null;
@@ -68,6 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [employerMember, setEmployerMember] = useState<EmployerMember | null>(null);
   const [publicConfig, setPublicConfig] = useState<PublicSiteConfig>(DEFAULT_CONFIG);
   const [passwordRecoveryPending, setPasswordRecoveryPending] = useState(false);
   const [suspendedNotice, setSuspendedNotice] = useState<string | null>(null);
@@ -91,6 +93,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [supabaseConfigured]);
 
+  const fetchEmployerMembership = useCallback(
+    async (userId: string) => {
+      if (!supabaseConfigured) return;
+      try {
+        const supabase = getSupabaseBrowserClient();
+        const { data, error } = await supabase
+          .from('employer_members')
+          .select('id, employer_id, user_id, member_role, created_at, employers(*)')
+          .eq('user_id', userId)
+          .maybeSingle();
+
+        if (!error && data) {
+          setEmployerMember(data as unknown as EmployerMember);
+        } else {
+          setEmployerMember(null);
+        }
+      } catch {
+        setEmployerMember(null);
+      }
+    },
+    [supabaseConfigured]
+  );
+
   const fetchProfile = useCallback(
     async (userId: string) => {
       if (!supabaseConfigured) return null;
@@ -111,16 +136,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setSession(null);
           setUser(null);
           setProfile(null);
+          setEmployerMember(null);
           return null;
         }
 
         setProfile(loaded);
+        if (loaded.role === 'employer') {
+          await fetchEmployerMembership(userId);
+        } else {
+          setEmployerMember(null);
+        }
         return loaded;
       } catch {
         return null;
       }
     },
-    [supabaseConfigured]
+    [supabaseConfigured, fetchEmployerMembership]
   );
 
   useEffect(() => {
@@ -161,6 +192,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await fetchProfile(nextSession.user.id);
       } else {
         setProfile(null);
+        setEmployerMember(null);
       }
     });
 
@@ -241,6 +273,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null);
     setUser(null);
     setProfile(null);
+    setEmployerMember(null);
     setPasswordRecoveryPending(false);
   };
 
@@ -267,9 +300,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error ? error.message : null };
   };
 
-  /**
-   * Updates ONLY permitted profile detail columns (never role, email, or is_suspended).
-   */
   const updateProfileDetails = async (updates: ProfileUpdateInput) => {
     if (!supabaseConfigured || !user) {
       return { error: 'You must be signed in to update your profile.' };
@@ -309,6 +339,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         session,
         user,
         profile,
+        employerMember,
         publicConfig,
         passwordRecoveryPending,
         suspendedNotice,

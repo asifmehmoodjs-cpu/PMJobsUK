@@ -1,4 +1,4 @@
-export type UserRole = 'user' | 'support' | 'editor' | 'admin' | 'super_admin';
+export type UserRole = 'user' | 'employer' | 'support' | 'editor' | 'admin' | 'super_admin';
 export type WorkPreference = 'perm' | 'contract' | 'both';
 export type JobType = 'perm' | 'contract' | 'temp' | 'fixed-term';
 export type RemoteType = 'onsite' | 'hybrid' | 'remote';
@@ -6,6 +6,9 @@ export type Ir35Status = 'inside' | 'outside' | 'both' | 'unknown';
 export type ApplicationStatus = 'saved' | 'applied' | 'interview' | 'offer' | 'rejected';
 export type AlertFrequency = 'instant' | 'daily' | 'weekly';
 export type KeywordRuleType = 'whitelist' | 'blacklist' | 'uk_location_include' | 'uk_location_exclude';
+export type EmployerStatus = 'pending' | 'approved' | 'suspended' | 'rejected';
+export type JobPostingStatus = 'draft' | 'pending_review' | 'published' | 'paused' | 'closed' | 'rejected';
+export type JobApplyMethod = 'external_url' | 'on_platform';
 
 export interface Profile {
   id: string;
@@ -29,6 +32,62 @@ export interface Profile {
   cv_analyses_this_month: number;
   created_at: string;
   updated_at: string;
+}
+
+export interface Employer {
+  id: string;
+  name: string;
+  slug: string;
+  website: string;
+  logo_url: string;
+  description: string;
+  industry: string;
+  size_band: string;
+  location: string;
+  contact_email: string;
+  contact_phone: string;
+  status: EmployerStatus;
+  rejection_reason: string;
+  free_job_quota: number;
+  jobs_posted_total: number;
+  talent_access: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EmployerMember {
+  id: string;
+  employer_id: string;
+  user_id: string;
+  member_role: 'owner' | 'recruiter';
+  created_at: string;
+  employers?: Employer | null;
+}
+
+export interface SiteMenuItem {
+  id: string;
+  label: string;
+  page_id: string | null;
+  url: string | null;
+  location: 'header' | 'footer';
+  footer_group: string;
+  sort_order: number;
+  is_visible: boolean;
+  open_in_new_tab: boolean;
+  resolved_url?: string;
+}
+
+export interface ToolRegistryItem {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  icon: string;
+  audience: 'public' | 'candidate' | 'both';
+  is_enabled: boolean;
+  sort_order: number;
+  route_path: string;
+  requires_login: boolean;
 }
 
 export interface JobSource {
@@ -88,6 +147,10 @@ export interface Job {
   description: string;
   apply_url: string;
   source_id: string | null;
+  employer_id?: string | null;
+  posting_status?: JobPostingStatus;
+  apply_method?: JobApplyMethod;
+  application_deadline?: string | null;
   external_id: string;
   dedupe_hash: string;
   apply_clicks: number;

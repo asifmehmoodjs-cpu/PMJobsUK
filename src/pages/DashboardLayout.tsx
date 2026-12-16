@@ -18,8 +18,9 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { ADMIN_ROLES } from '../components/RouteGuards';
-import { JobBoardPreview } from '../components/JobBoardPreview';
-import { SeededToolkitPreview } from '../components/SeededToolkitPreview';
+import { JobBoard } from '../components/JobBoard';
+import { PageMeta } from '../components/PageMeta';
+import { EmptyState } from '../components/ui/EmptyState';
 import { callEdgeFunction, getPublicSupabaseConfig, getSupabaseBrowserClient } from '../../lib/supabase/client';
 import { PM_METHODOLOGIES, PM_SECTORS } from '../../lib/validation/schemas';
 import type { WorkPreference } from '../../lib/supabase/types';
@@ -726,13 +727,14 @@ export function DashboardLayout() {
             index
             element={
               <div className="space-y-5">
+                <PageMeta title="Candidate Dashboard" noindex />
                 <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
                   <h1 className="text-xl font-bold text-white">Recommended UK PM Roles</h1>
                   <p className="mt-1 text-xs text-blue-200">
                     Tailored to {profile?.location || 'UK'} · {profile?.work_preference || 'perm & contract'}
                   </p>
                 </div>
-                <JobBoardPreview />
+                <JobBoard />
               </div>
             }
           />
@@ -744,13 +746,26 @@ export function DashboardLayout() {
             path="tools"
             element={
               <div className="space-y-5">
+                <PageMeta title="Career Tools — Dashboard" noindex />
                 <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
-                  <h1 className="text-xl font-bold text-white">Free UK PM Career Toolkit</h1>
+                  <h1 className="text-xl font-bold text-white">Candidate PM Career Tools</h1>
                   <p className="mt-1 text-xs text-blue-200">
-                    Salary benchmarks, UK certifications, and STAR interview prep.
+                    CV optimiser, cover letter generator, interview prep, and certification tracker.
                   </p>
                 </div>
-                <SeededToolkitPreview />
+                <EmptyState
+                  icon={Wrench}
+                  title="Candidate tools hub ready"
+                  description="Interactive candidate career tools will connect to your saved CVs and profile here."
+                  action={
+                    <Link
+                      to="/tools"
+                      className="rounded-md bg-blue-900 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-950"
+                    >
+                      View public tools
+                    </Link>
+                  }
+                />
               </div>
             }
           />

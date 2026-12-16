@@ -1,210 +1,230 @@
-import { Link, NavLink, Route, Routes } from 'react-router-dom';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { ADMIN_ROLES, RequireAdmin, RequireAuth } from './components/RouteGuards';
-import { FoundationPanel } from './components/FoundationPanel';
-import { JobBoardPreview } from './components/JobBoardPreview';
-import { SeededToolkitPreview } from './components/SeededToolkitPreview';
+import { Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthContext';
+import { ToastProvider } from './components/ui/Toast';
+import { RequireAdmin, RequireAuth, RequireEmployer } from './components/RouteGuards';
+import { PublicLayout } from './layouts/PublicLayout';
+import { EmployerLayout } from './layouts/EmployerLayout';
+import { AdminLayout } from './layouts/AdminLayout';
+import { BlogIndexPage, HomePage, JobsPage, NotFoundPage, ToolsHubPage } from './pages/PublicPages';
+import { JobDetailPage } from './pages/JobDetailPage';
 import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage } from './pages/AuthPages';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { DashboardLayout } from './pages/DashboardLayout';
-import { AdminPage } from './pages/AdminPage';
+import { EmployerOverviewPage, EmployerRegisterPage, EmployerSectionPage } from './pages/EmployerPages';
+import {
+  AdminModulePlaceholder,
+  AdminOverviewPage,
+  AdminSystemHealthPage,
+  AdminUsersPage,
+} from './pages/AdminPage';
+import { AdminSourcesPage } from './pages/AdminSourcesPage';
+import type { UserRole } from '../lib/supabase/types';
 
-function AppShell() {
-  const { user, profile, publicConfig } = useAuth();
-  const isAdminStaff = Boolean(profile && ADMIN_ROLES.includes(profile.role));
-
-  return (
-    <div className="min-h-screen bg-blue-50/20 text-slate-900 flex flex-col">
-      {/* 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-30 border-b border-blue-950 bg-blue-900 text-white shadow-xs">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-6 py-4">
-          <Link
-            to="/"
-            className="whitespace-nowrap shrink-0 font-display text-lg font-bold tracking-tight text-white"
-          >
-            {publicConfig.site_name}
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-blue-100">
-            <NavLink
-              to="/"
-              end
-              className={({ isActive }) =>
-                `whitespace-nowrap shrink-0 transition-colors hover:text-white ${
-                  isActive ? 'text-white font-semibold underline decoration-white decoration-2 underline-offset-8' : ''
-                }`
-              }
-            >
-              UK Jobs
-            </NavLink>
-            <NavLink
-              to="/benchmarks"
-              className={({ isActive }) =>
-                `whitespace-nowrap shrink-0 transition-colors hover:text-white ${
-                  isActive ? 'text-white font-semibold underline decoration-white decoration-2 underline-offset-8' : ''
-                }`
-              }
-            >
-              Career Toolkit
-            </NavLink>
-            <NavLink
-              to="/foundation"
-              className={({ isActive }) =>
-                `whitespace-nowrap shrink-0 transition-colors hover:text-white ${
-                  isActive ? 'text-white font-semibold underline decoration-white decoration-2 underline-offset-8' : ''
-                }`
-              }
-            >
-              Setup & RLS
-            </NavLink>
-            {user && (
-              <NavLink
-                to="/dashboard"
-                className={({ isActive }) =>
-                  `whitespace-nowrap shrink-0 transition-colors hover:text-white ${
-                    isActive ? 'text-white font-semibold underline decoration-white decoration-2 underline-offset-8' : ''
-                  }`
-                }
-              >
-                Dashboard
-              </NavLink>
-            )}
-            {isAdminStaff && (
-              <NavLink
-                to="/admin"
-                className={({ isActive }) =>
-                  `whitespace-nowrap shrink-0 transition-colors hover:text-white ${
-                    isActive ? 'text-white font-semibold underline decoration-white decoration-2 underline-offset-8' : ''
-                  }`
-                }
-              >
-                Admin
-              </NavLink>
-            )}
-          </nav>
-
-          <div className="shrink-0">
-            {user ? (
-              <Link
-                to="/dashboard"
-                className="inline-block whitespace-nowrap shrink-0 rounded-md bg-white px-4 py-2 text-xs font-semibold text-blue-900 transition-colors hover:bg-blue-50"
-              >
-                My Dashboard
-              </Link>
-            ) : (
-              <Link
-                to="/register"
-                className="inline-block whitespace-nowrap shrink-0 rounded-md bg-white px-4 py-2 text-xs font-semibold text-blue-900 transition-colors hover:bg-blue-50"
-              >
-                Create free account
-              </Link>
-            )}
-          </div>
-        </div>
-      </header>
-
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
-              <div className="mb-8 rounded-lg bg-blue-900 px-6 py-6 text-white">
-                <p className="text-xs font-medium text-blue-200">
-                  United Kingdom · Project, Programme & Delivery Management
-                </p>
-                <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl text-balance">
-                  UK Project Management roles, built for delivery leaders.
-                </h1>
-                <p className="mt-2 max-w-2xl text-sm text-blue-100">
-                  Search permanent and contract UK openings across London, Manchester, Bristol, Edinburgh, and remote UK teams.
-                </p>
-              </div>
-              <JobBoardPreview />
-            </main>
-          }
-        />
-        <Route
-          path="/benchmarks"
-          element={
-            <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
-              <div className="mb-8 rounded-lg bg-blue-900 px-6 py-6 text-white">
-                <p className="text-xs font-medium text-blue-200">Free UK Career Toolkit</p>
-                <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  UK Salary Benchmarks, Certifications & Interview Bank
-                </h1>
-              </div>
-              <SeededToolkitPreview />
-            </main>
-          }
-        />
-        <Route
-          path="/foundation"
-          element={
-            <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
-              <div className="mb-8 rounded-lg bg-blue-900 px-6 py-6 text-white">
-                <p className="text-xs font-medium text-blue-200">Architecture & Security</p>
-                <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  Database Schema, RLS & Encryption Readiness
-                </h1>
-              </div>
-              <FoundationPanel />
-            </main>
-          }
-        />
-
-        {/* Auth Routes */}
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
-
-        {/* Protected Candidate Routes */}
-        <Route
-          path="/onboarding"
-          element={
-            <RequireAuth skipOnboardingCheck>
-              <OnboardingPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/dashboard/*"
-          element={
-            <RequireAuth>
-              <DashboardLayout />
-            </RequireAuth>
-          }
-        />
-
-        {/* Protected Admin Route */}
-        <Route
-          path="/admin"
-          element={
-            <RequireAdmin>
-              <AdminPage />
-            </RequireAdmin>
-          }
-        />
-      </Routes>
-
-      <footer className="border-t border-blue-950 bg-blue-950 py-6 text-blue-200">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-2 px-6 text-xs sm:flex-row sm:items-center">
-          <span>{publicConfig.site_name} · UK Project Management Careers & Toolkit</span>
-          <div className="flex items-center gap-4">
-            <Link to="/login" className="hover:text-white">Sign in</Link>
-            <Link to="/register" className="hover:text-white">Register</Link>
-            <Link to="/foundation" className="hover:text-white">Security & RLS</Link>
-          </div>
-        </div>
-      </footer>
-    </div>
-  );
-}
+const ALL_STAFF: UserRole[] = ['support', 'editor', 'admin', 'super_admin'];
+const CONTENT_STAFF: UserRole[] = ['editor', 'admin', 'super_admin'];
+const ADMIN_ONLY: UserRole[] = ['admin', 'super_admin'];
 
 export default function App() {
   return (
-    <AuthProvider>
-      <AppShell />
-    </AuthProvider>
+    <ToastProvider>
+      <AuthProvider>
+        <Routes>
+          {/* Public & Auth Shell */}
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/jobs" element={<JobsPage />} />
+            <Route path="/jobs/:slug" element={<JobDetailPage />} />
+            <Route path="/tools" element={<ToolsHubPage />} />
+            <Route path="/blog" element={<BlogIndexPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/employers/register" element={<EmployerRegisterPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route
+              path="/onboarding"
+              element={
+                <RequireAuth skipOnboardingCheck>
+                  <OnboardingPage />
+                </RequireAuth>
+              }
+            />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+
+          {/* Candidate Dashboard Shell */}
+          <Route
+            path="/dashboard/*"
+            element={
+              <RequireAuth>
+                <DashboardLayout />
+              </RequireAuth>
+            }
+          />
+
+          {/* Employer Dashboard Shell */}
+          <Route
+            path="/employer"
+            element={
+              <RequireEmployer>
+                <EmployerLayout />
+              </RequireEmployer>
+            }
+          >
+            <Route index element={<EmployerOverviewPage />} />
+            <Route
+              path="jobs"
+              element={
+                <EmployerSectionPage
+                  title="Manage Jobs"
+                  description="Draft, submit, pause, and close UK PM job postings."
+                />
+              }
+            />
+            <Route
+              path="applicants"
+              element={
+                <EmployerSectionPage
+                  title="Applicants Pipeline"
+                  description="Review candidate applications, screening answers, and CVs."
+                />
+              }
+            />
+            <Route
+              path="profile"
+              element={
+                <EmployerSectionPage
+                  title="Company Profile"
+                  description="Manage your UK organisation details and logo."
+                />
+              }
+            />
+            <Route
+              path="team"
+              element={
+                <EmployerSectionPage
+                  title="Team Members"
+                  description="Employer account owner and recruiter access."
+                />
+              }
+            />
+            <Route
+              path="settings"
+              element={
+                <EmployerSectionPage
+                  title="Employer Settings"
+                  description="Notification preferences and quota overview."
+                />
+              }
+            />
+          </Route>
+
+          {/* Admin Console Shell */}
+          <Route
+            path="/admin"
+            element={
+              <RequireAdmin allowedRoles={ALL_STAFF}>
+                <AdminLayout />
+              </RequireAdmin>
+            }
+          >
+            <Route index element={<AdminOverviewPage />} />
+            <Route
+              path="sources"
+              element={
+                <RequireAdmin allowedRoles={ADMIN_ONLY}>
+                  <AdminSourcesPage />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="jobs"
+              element={
+                <RequireAdmin allowedRoles={CONTENT_STAFF}>
+                  <AdminModulePlaceholder title="Jobs & Moderation" phase="Phase 5" />
+                </RequireAdmin>
+              }
+            />
+            <Route path="employers" element={<AdminModulePlaceholder title="Employer Management" phase="Phase 5" />} />
+            <Route path="candidates" element={<AdminModulePlaceholder title="Candidates & Bulk CV Upload" phase="Phase 5" />} />
+            <Route path="applications" element={<AdminModulePlaceholder title="Applications" phase="Phase 5" />} />
+            <Route
+              path="pages"
+              element={
+                <RequireAdmin allowedRoles={CONTENT_STAFF}>
+                  <AdminModulePlaceholder title="Pages & Menus" phase="Phase 6" />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="blog"
+              element={
+                <RequireAdmin allowedRoles={CONTENT_STAFF}>
+                  <AdminModulePlaceholder title="Blog Posts" phase="Phase 6" />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="media"
+              element={
+                <RequireAdmin allowedRoles={CONTENT_STAFF}>
+                  <AdminModulePlaceholder title="Media Library" phase="Phase 6" />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="tools"
+              element={
+                <RequireAdmin allowedRoles={CONTENT_STAFF}>
+                  <AdminModulePlaceholder title="Tools Registry" phase="Phase 6" />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="keywords"
+              element={
+                <RequireAdmin allowedRoles={CONTENT_STAFF}>
+                  <AdminModulePlaceholder title="Keyword Rules" phase="Phase 5" />
+                </RequireAdmin>
+              }
+            />
+            <Route path="users" element={<AdminUsersPage />} />
+            <Route
+              path="email"
+              element={
+                <RequireAdmin allowedRoles={CONTENT_STAFF}>
+                  <AdminModulePlaceholder title="Email & Templates" phase="Phase 5" />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="ai"
+              element={
+                <RequireAdmin allowedRoles={ADMIN_ONLY}>
+                  <AdminModulePlaceholder title="AI Settings" phase="Phase 5" />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="settings"
+              element={
+                <RequireAdmin allowedRoles={ADMIN_ONLY}>
+                  <AdminModulePlaceholder title="Platform Settings" phase="Phase 5" />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="health"
+              element={
+                <RequireAdmin allowedRoles={ADMIN_ONLY}>
+                  <AdminSystemHealthPage />
+                </RequireAdmin>
+              }
+            />
+            <Route path="logs" element={<AdminModulePlaceholder title="Audit Log" phase="Phase 5" />} />
+          </Route>
+        </Routes>
+      </AuthProvider>
+    </ToastProvider>
   );
 }
