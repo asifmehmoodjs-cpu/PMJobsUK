@@ -10,36 +10,122 @@ export interface AuthProfile {
   is_suspended: boolean;
 }
 
+/**
+ * Strict CORS allowlist driven exclusively by the ALLOWED_ORIGINS secret (comma-separated).
+ * Never emits "*".
+ */
+export function buildCorsHeaders(req: Request): { headers: Record<string, string>; originAllowed: boolean } {
+  const origin = req.headers.get('origin')?.trim() ?? '';
+  const rawAllowed = Deno.env.get('ALLOWED_ORIGINS') ?? '';
+  const allowlist = rawAllowed
+    .split(',')
+    .map((item) => item.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  if (!origin) {
+    // Non-browser caller (e.g. curl or server-to-server)
+    return {
+      headers: {
+        'Vary': 'Origin',
+        'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      },
+      originAllowed: true,
+    };
+  }
+
+  const normalizedOrigin = origin.replace(/\/+$/, '');
+  const originAllowed = allowlist.includes(normalizedOrigin);
+
+  if (!originAllowed) {
+    return {
+      headers: { 'Vary': 'Origin' },
+      originAllowed: false,
+    };
+  }
+
+  return {
+    headers: {
+      'Access-Control-Allow-Origin': normalizedOrigin,
+      'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Max-Age': '86400',
+      'Vary': 'Origin',
+    },
+    originAllowed: true,
+  };
+}
+
+export function handleCorsPreflight(req: Request): Response {
+  const { headers, originAllowed } = buildCorsHeaders(req);
+  if (!originAllowed) {
+    return new Response(JSON.stringify({ error: 'Origin not allowed by CORS policy.' }), {
+      status: 403,
+      headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers },
+    });
+  }
+  return new Response(null, { status: 204, headers });
+}
+
+export function jsonResponse(req: Request, body: unknown, status = 200): Response {
+  const { headers, originAllowed } = buildCorsHeaders(req);
+  if (!originAllowed) {
+    return new Response(JSON.stringify({ error: 'Origin not allowed by CORS policy.' }), {
+      status: 403,
+      headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers },
+    });
+  }
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      ...headers,
+    },
+  });
+}
+
 export function getServiceSupabase(): SupabaseClient {
   const url = Deno.env.get('SUPABASE_URL');
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (!url || !serviceKey) {
-    throw new Error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in Edge Function secrets.');
+  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!url || !serviceRoleKey) {
+    throw new Error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in Edge Function environment.');
   }
-  return createClient(url, serviceKey, {
+  return createClient(url, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
 
-export async function requireAuthenticatedUser(req: Request): Promise<{
+export class HttpError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+/**
+ * Validates the Authorization Bearer JWT via supabase.auth.getUser(token),
+ * loads the caller's role from profiles on the server, and refuses suspended users.
+ */
+export async function requireAuthenticatedCaller(req: Request): Promise<{
   user: User;
   profile: AuthProfile;
   supabaseAdmin: SupabaseClient;
 }> {
-  const authHeader = req.headers.get('authorization') || req.headers.get('Authorization') || '';
+  const authHeader = req.headers.get('authorization') ?? '';
   if (!authHeader.startsWith('Bearer ')) {
-    throw new Response(JSON.stringify({ error: 'Authentication required.' }), { status: 401 });
+    throw new HttpError(401, 'Missing or malformed Authorization Bearer token.');
   }
 
-  const jwt = authHeader.slice('Bearer '.length).trim();
-  if (!jwt) {
-    throw new Response(JSON.stringify({ error: 'Missing bearer token.' }), { status: 401 });
+  const token = authHeader.slice('Bearer '.length).trim();
+  if (!token) {
+    throw new HttpError(401, 'Bearer token is empty.');
   }
 
   const supabaseAdmin = getServiceSupabase();
-  const { data: userData, error: userErr } = await supabaseAdmin.auth.getUser(jwt);
-  if (userErr || !userData?.user) {
-    throw new Response(JSON.stringify({ error: 'Invalid or expired session.' }), { status: 401 });
+  const { data: userData, error: authErr } = await supabaseAdmin.auth.getUser(token);
+  if (authErr || !userData?.user) {
+    throw new HttpError(401, 'Invalid or expired authentication token.');
   }
 
   const { data: profile, error: profErr } = await supabaseAdmin
@@ -49,11 +135,11 @@ export async function requireAuthenticatedUser(req: Request): Promise<{
     .single();
 
   if (profErr || !profile) {
-    throw new Response(JSON.stringify({ error: 'User profile not found.' }), { status: 404 });
+    throw new HttpError(403, 'Caller profile not found.');
   }
 
   if (profile.is_suspended) {
-    throw new Response(JSON.stringify({ error: 'This account has been suspended.' }), { status: 403 });
+    throw new HttpError(403, 'Your account is suspended and cannot perform this action.');
   }
 
   return {
@@ -63,15 +149,10 @@ export async function requireAuthenticatedUser(req: Request): Promise<{
   };
 }
 
-export async function requireAdminRole(
-  req: Request,
-  allowedRoles: AppRole[] = ['support', 'editor', 'admin', 'super_admin']
-) {
-  const ctx = await requireAuthenticatedUser(req);
+export async function requireRole(req: Request, allowedRoles: AppRole[]) {
+  const ctx = await requireAuthenticatedCaller(req);
   if (!allowedRoles.includes(ctx.profile.role)) {
-    throw new Response(JSON.stringify({ error: 'Forbidden: insufficient role permissions.' }), {
-      status: 403,
-    });
+    throw new HttpError(403, 'Forbidden: insufficient role permissions.');
   }
   return ctx;
 }

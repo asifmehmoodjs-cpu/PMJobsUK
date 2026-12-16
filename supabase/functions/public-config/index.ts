@@ -1,42 +1,43 @@
-import { getServiceSupabase } from '../_shared/auth.ts';
-import { getCorsHeaders, jsonResponse } from '../_shared/cors.ts';
+import { buildCorsHeaders, getServiceSupabase, handleCorsPreflight, jsonResponse } from '../_shared/auth.ts';
+
+const PUBLIC_SETTING_KEYS = ['site_name', 'registration_enabled', 'maintenance_mode'] as const;
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: getCorsHeaders(req) });
+    return handleCorsPreflight(req);
+  }
+
+  const { originAllowed } = buildCorsHeaders(req);
+  if (!originAllowed) {
+    return jsonResponse(req, { error: 'Origin not allowed.' }, 403);
   }
 
   if (req.method !== 'GET') {
-    return jsonResponse(req, { error: 'Method not allowed' }, 405);
+    return jsonResponse(req, { error: 'Method not allowed. Use GET.' }, 405);
   }
 
   try {
     const supabaseAdmin = getServiceSupabase();
+
+    // Only select whitelisted public keys and explicitly exclude is_secret rows
     const { data, error } = await supabaseAdmin
       .from('settings')
       .select('key, value')
-      .in('key', ['site_name', 'registration_enabled', 'maintenance_mode']);
+      .in('key', [...PUBLIC_SETTING_KEYS])
+      .eq('is_secret', false);
 
     if (error) {
-      return jsonResponse(req, {
-        site_name: 'PMJobsUK',
-        registration_enabled: true,
-        maintenance_mode: false,
-      });
+      return jsonResponse(req, { error: 'Failed to load public site configuration.' }, 500);
     }
 
-    const map = new Map<string, unknown>((data || []).map((row) => [row.key, row.value]));
+    const values = new Map<string, unknown>((data ?? []).map((row) => [row.key, row.value]));
 
     return jsonResponse(req, {
-      site_name: typeof map.get('site_name') === 'string' ? map.get('site_name') : 'PMJobsUK',
-      registration_enabled: map.get('registration_enabled') !== false,
-      maintenance_mode: map.get('maintenance_mode') === true,
+      site_name: typeof values.get('site_name') === 'string' ? values.get('site_name') : 'PMJobsUK',
+      registration_enabled: values.get('registration_enabled') !== false,
+      maintenance_mode: values.get('maintenance_mode') === true,
     });
-  } catch (err) {
-    return jsonResponse(
-      req,
-      { error: err instanceof Error ? err.message : 'Failed to load public configuration' },
-      500
-    );
+  } catch {
+    return jsonResponse(req, { error: 'Internal server error.' }, 500);
   }
 });

@@ -32,8 +32,8 @@ export function AdminPage() {
     setLoading(true);
     setError(null);
     const res = await callEdgeFunction<{ users: AdminUserRow[]; actorRole: UserRole }>('admin-users', {
-      method: 'GET',
-      query: q ? { q } : undefined,
+      method: 'POST',
+      body: { action: 'list', page: 1, pageSize: 50, search: q },
     });
     setLoading(false);
     if (res.error) {
@@ -50,8 +50,11 @@ export function AdminPage() {
   async function handleToggleSuspend(target: AdminUserRow) {
     setActionMsg(null);
     const res = await callEdgeFunction<{ user: AdminUserRow }>('admin-users', {
-      method: 'PATCH',
-      body: { userId: target.id, is_suspended: !target.is_suspended },
+      method: 'POST',
+      body: {
+        action: target.is_suspended ? 'unsuspend' : 'suspend',
+        userId: target.id,
+      },
     });
     if (res.error) {
       setActionMsg(res.error);
@@ -64,8 +67,8 @@ export function AdminPage() {
   async function handleRoleChange(target: AdminUserRow, nextRole: UserRole) {
     setActionMsg(null);
     const res = await callEdgeFunction<{ user: AdminUserRow }>('admin-users', {
-      method: 'PATCH',
-      body: { userId: target.id, role: nextRole },
+      method: 'POST',
+      body: { action: 'change_role', userId: target.id, role: nextRole },
     });
     if (res.error) {
       setActionMsg(res.error);
@@ -76,22 +79,22 @@ export function AdminPage() {
   }
 
   const canSuspend = profile?.role === 'admin' || profile?.role === 'super_admin';
-  const canChangeRole = profile?.role === 'super_admin';
+  const canChangeRole = profile?.role === 'admin' || profile?.role === 'super_admin';
 
   return (
-    <div className="mx-auto w-full max-w-6xl flex-1 px-6 py-10 space-y-8">
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end">
+    <div className="mx-auto w-full max-w-6xl flex-1 px-6 py-8 space-y-8">
+      <div className="flex flex-col justify-between gap-4 rounded-lg bg-blue-700 px-6 py-6 text-white sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-medium text-teal-700">Server-Side Role Protected</p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">PMJobsUK Admin Console</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Signed in as <span className="font-mono text-slate-900">{profile?.email}</span> · Role:{' '}
-            <span className="font-mono font-semibold text-slate-900">{profile?.role}</span>
+          <p className="text-xs font-medium text-blue-100">Server-Side Role Protected</p>
+          <h1 className="mt-1 text-2xl font-bold text-white">PMJobsUK Admin Console</h1>
+          <p className="mt-1 text-sm text-blue-100">
+            Signed in as <span className="font-mono text-white">{profile?.email}</span> · Role:{' '}
+            <span className="font-mono font-semibold text-white">{profile?.role}</span>
           </p>
         </div>
-        <div className="inline-flex items-center gap-2 text-xs text-slate-600">
-          <ShieldCheck className="h-4 w-4 text-teal-700" />
-          <span>Verified via <span className="font-mono">admin-users</span> Edge Function</span>
+        <div className="inline-flex items-center gap-2 text-xs text-blue-100">
+          <ShieldCheck className="h-4 w-4 text-white" />
+          <span>Verified via <span className="font-mono text-white">admin-users</span> Edge Function</span>
         </div>
       </div>
 
@@ -101,28 +104,28 @@ export function AdminPage() {
           e.preventDefault();
           loadUsers(search);
         }}
-        className="flex gap-2"
+        className="flex gap-2 rounded-lg border border-blue-800 bg-blue-700 p-3"
       >
         <div className="relative flex-1 max-w-md">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-blue-600" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search users by email, name, or PM title..."
-            className="w-full rounded-md border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
+            className="w-full rounded-md border border-blue-300 bg-white py-2 pr-3 pl-9 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
           />
         </div>
         <button
           type="submit"
-          className="rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800"
+          className="rounded-md bg-white px-4 py-2 text-xs font-semibold text-blue-800 hover:bg-blue-50"
         >
           Search
         </button>
       </form>
 
       {actionMsg && (
-        <div className="rounded-md border border-slate-200 bg-white px-4 py-3 text-xs font-medium text-slate-800">
+        <div className="rounded-md border border-blue-200 bg-white px-4 py-3 text-xs font-medium text-blue-900">
           {actionMsg}
         </div>
       )}
@@ -134,23 +137,23 @@ export function AdminPage() {
       )}
 
       {/* Users Table */}
-      <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+      <section className="overflow-hidden rounded-lg border border-blue-200 bg-white">
+        <div className="flex items-center justify-between bg-blue-700 px-6 py-4 text-white">
           <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-teal-700" />
-            <h2 className="text-sm font-semibold text-slate-900">Registered Accounts</h2>
+            <Users className="h-4 w-4 text-blue-100" />
+            <h2 className="text-sm font-semibold text-white">Registered Accounts</h2>
           </div>
-          <span className="font-mono text-xs text-slate-500 tabular-nums">{users.length} users</span>
+          <span className="font-mono text-xs text-blue-100 tabular-nums">{users.length} users</span>
         </div>
 
         {loading ? (
           <div className="p-6">
-            <div className="h-32 rounded bg-slate-100 animate-pulse" />
+            <div className="h-32 rounded bg-blue-50 animate-pulse" />
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+              <thead className="border-b border-blue-700 bg-blue-600 text-xs font-semibold text-white">
                 <tr>
                   <th className="px-5 py-3">User</th>
                   <th className="px-5 py-3">PM Profile</th>
@@ -160,9 +163,9 @@ export function AdminPage() {
                   <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-blue-100">
                 {users.map((u) => (
-                  <tr key={u.id} className="hover:bg-slate-50/70">
+                  <tr key={u.id} className="hover:bg-blue-50/50">
                     <td className="px-5 py-3">
                       <p className="text-xs font-semibold text-slate-900">{u.full_name || '—'}</p>
                       <p className="font-mono text-xs text-slate-600">{u.email}</p>
@@ -171,21 +174,26 @@ export function AdminPage() {
                       {u.current_title || 'Onboarding pending'} · {u.location || 'UK'}
                     </td>
                     <td className="px-5 py-3">
-                      {canChangeRole && u.id !== profile?.id ? (
+                      {canChangeRole &&
+                      u.id !== profile?.id &&
+                      (profile?.role === 'super_admin' || (u.role !== 'admin' && u.role !== 'super_admin')) ? (
                         <select
                           aria-label={`Role for ${u.email}`}
                           value={u.role}
                           onChange={(e) => handleRoleChange(u, e.target.value as UserRole)}
-                          className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-xs text-slate-800"
+                          className="rounded border border-blue-300 bg-white px-2 py-1 font-mono text-xs text-blue-900 focus:border-blue-600 focus:outline-none"
                         >
-                          {ALL_ROLES.map((r) => (
+                          {(profile?.role === 'super_admin'
+                            ? ALL_ROLES
+                            : (['user', 'support', 'editor'] as UserRole[])
+                          ).map((r) => (
                             <option key={r} value={r}>
                               {r}
                             </option>
                           ))}
                         </select>
                       ) : (
-                        <span className="font-mono text-xs text-slate-800">{u.role}</span>
+                        <span className="font-mono text-xs text-blue-900">{u.role}</span>
                       )}
                     </td>
                     <td className="px-5 py-3 text-xs">
@@ -201,7 +209,7 @@ export function AdminPage() {
                         <button
                           type="button"
                           onClick={() => handleToggleSuspend(u)}
-                          className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          className="rounded border border-blue-300 px-2.5 py-1 text-xs font-medium text-blue-800 hover:bg-blue-50"
                         >
                           {u.is_suspended ? 'Unsuspend' : 'Suspend'}
                         </button>

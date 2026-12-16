@@ -18,7 +18,7 @@ export function RequireAuth({
   if (loading) {
     return (
       <div className="mx-auto max-w-4xl px-6 py-16">
-        <div className="h-40 rounded-lg border border-slate-200 bg-white animate-pulse" />
+        <div className="h-40 rounded-lg border border-blue-200 bg-white animate-pulse" />
       </div>
     );
   }
@@ -49,7 +49,7 @@ export function RequireAdmin({ children }: { children: React.ReactNode }) {
   if (loading) {
     return (
       <div className="mx-auto max-w-4xl px-6 py-16">
-        <div className="h-40 rounded-lg border border-slate-200 bg-white animate-pulse" />
+        <div className="h-40 rounded-lg border border-blue-200 bg-white animate-pulse" />
       </div>
     );
   }
@@ -61,14 +61,18 @@ export function RequireAdmin({ children }: { children: React.ReactNode }) {
   if (!profile || !ADMIN_ROLES.includes(profile.role)) {
     return (
       <div className="mx-auto max-w-lg px-6 py-16">
-        <div className="rounded-lg border border-slate-200 bg-white p-8 text-center">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-700">
-            <ShieldAlert className="h-5 w-5" />
+        <div className="overflow-hidden rounded-lg border border-blue-200 bg-white text-center">
+          <div className="bg-blue-700 px-6 py-4 text-white">
+            <h1 className="text-lg font-bold text-white">Admin Access Required</h1>
           </div>
-          <h1 className="mt-4 text-lg font-bold text-slate-900">Admin Access Required</h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Your account role (<span className="font-mono">{profile?.role || 'user'}</span>) does not have permission to view the PMJobsUK Admin Console. All admin endpoints verify <span className="font-mono">profiles.role</span> server-side.
-          </p>
+          <div className="p-8">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-700">
+              <ShieldAlert className="h-5 w-5" />
+            </div>
+            <p className="mt-4 text-sm text-slate-600">
+              Your account role (<span className="font-mono text-blue-900">{profile?.role || 'user'}</span>) does not have permission to view the PMJobsUK Admin Console. All admin endpoints verify <span className="font-mono text-blue-900">profiles.role</span> server-side.
+            </p>
+          </div>
         </div>
       </div>
     );

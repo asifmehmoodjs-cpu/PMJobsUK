@@ -74,40 +74,51 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loadPublicConfig = useCallback(async () => {
     if (!supabaseConfigured) return;
-    const { data } = await callEdgeFunction<PublicSiteConfig>('public-config', { method: 'GET' });
-    if (data) {
-      setPublicConfig({
-        site_name: data.site_name || 'PMJobsUK',
-        registration_enabled: data.registration_enabled !== false,
-        maintenance_mode: Boolean(data.maintenance_mode),
+    try {
+      const { data } = await callEdgeFunction<PublicSiteConfig>('public-config', {
+        method: 'GET',
+        skipAuth: true,
       });
+      if (data) {
+        setPublicConfig({
+          site_name: data.site_name || 'PMJobsUK',
+          registration_enabled: data.registration_enabled !== false,
+          maintenance_mode: Boolean(data.maintenance_mode),
+        });
+      }
+    } catch {
+      // Fall back cleanly to DEFAULT_CONFIG if public-config Edge Function is not deployed yet
     }
   }, [supabaseConfigured]);
 
   const fetchProfile = useCallback(
     async (userId: string) => {
       if (!supabaseConfigured) return null;
-      const supabase = getSupabaseBrowserClient();
-      const { data, error } = await supabase
-        .from('profiles')
-        .select(PROFILE_COLUMNS)
-        .eq('id', userId)
-        .single();
+      try {
+        const supabase = getSupabaseBrowserClient();
+        const { data, error } = await supabase
+          .from('profiles')
+          .select(PROFILE_COLUMNS)
+          .eq('id', userId)
+          .single();
 
-      if (error || !data) return null;
-      const loaded = data as Profile;
+        if (error || !data) return null;
+        const loaded = data as Profile;
 
-      if (loaded.is_suspended) {
-        setSuspendedNotice('Your account has been suspended by an administrator. Contact support for assistance.');
-        await supabase.auth.signOut();
-        setSession(null);
-        setUser(null);
-        setProfile(null);
+        if (loaded.is_suspended) {
+          setSuspendedNotice('Your account has been suspended by an administrator. Contact support for assistance.');
+          await supabase.auth.signOut();
+          setSession(null);
+          setUser(null);
+          setProfile(null);
+          return null;
+        }
+
+        setProfile(loaded);
+        return loaded;
+      } catch {
         return null;
       }
-
-      setProfile(loaded);
-      return loaded;
     },
     [supabaseConfigured]
   );
@@ -123,16 +134,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const supabase = getSupabaseBrowserClient();
     let mounted = true;
 
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (!mounted) return;
-      const activeSession = data.session ?? null;
-      setSession(activeSession);
-      setUser(activeSession?.user ?? null);
-      if (activeSession?.user) {
-        await fetchProfile(activeSession.user.id);
-      }
-      if (mounted) setLoading(false);
-    });
+    supabase.auth
+      .getSession()
+      .then(async ({ data }) => {
+        if (!mounted) return;
+        const activeSession = data.session ?? null;
+        setSession(activeSession);
+        setUser(activeSession?.user ?? null);
+        if (activeSession?.user) {
+          await fetchProfile(activeSession.user.id);
+        }
+        if (mounted) setLoading(false);
+      })
+      .catch(() => {
+        if (mounted) setLoading(false);
+      });
 
     const { data: sub } = supabase.auth.onAuthStateChange(async (event, nextSession) => {
       if (!mounted) return;

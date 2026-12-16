@@ -61,6 +61,7 @@ export async function callEdgeFunction<T = unknown>(
     body?: unknown;
     query?: Record<string, string>;
     accessToken?: string;
+    skipAuth?: boolean;
   } = {}
 ): Promise<{ data: T | null; error: string | null; status: number }> {
   const { url, anonKey } = getPublicSupabaseConfig();
@@ -68,52 +69,60 @@ export async function callEdgeFunction<T = unknown>(
     return { data: null, error: 'Supabase environment variables are not configured.', status: 503 };
   }
 
-  let token = options.accessToken;
-  if (!token) {
-    const client = getSupabaseBrowserClient();
-    const { data } = await client.auth.getSession();
-    token = data.session?.access_token;
-  }
-
-  const endpoint = new URL(`${url.replace(/\/+$/, '')}/functions/v1/${functionName}`);
-  if (options.query) {
-    for (const [k, v] of Object.entries(options.query)) {
-      endpoint.searchParams.set(k, v);
-    }
-  }
-
-  const headers: Record<string, string> = {
-    apikey: anonKey,
-    'Content-Type': 'application/json',
-  };
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-
-  const res = await fetch(endpoint.toString(), {
-    method: options.method || 'GET',
-    headers,
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
-  });
-
-  const text = await res.text();
-  let parsed: unknown = null;
   try {
-    parsed = text ? JSON.parse(text) : null;
-  } catch {
-    parsed = null;
-  }
+    let token = options.accessToken;
+    if (!token && !options.skipAuth) {
+      const client = getSupabaseBrowserClient();
+      const { data } = await client.auth.getSession();
+      token = data.session?.access_token;
+    }
 
-  if (!res.ok) {
-    let errMsg = `Edge Function ${functionName} returned HTTP ${res.status}`;
-    if (parsed !== null && typeof parsed === 'object' && 'error' in parsed) {
-      const rawErr = (parsed as { error?: unknown }).error;
-      if (typeof rawErr === 'string' && rawErr.trim()) {
-        errMsg = rawErr;
+    const endpoint = new URL(`${url.replace(/\/+$/, '')}/functions/v1/${functionName}`);
+    if (options.query) {
+      for (const [k, v] of Object.entries(options.query)) {
+        endpoint.searchParams.set(k, v);
       }
     }
-    return { data: null, error: errMsg, status: res.status };
-  }
 
-  return { data: parsed as T, error: null, status: res.status };
+    const headers: Record<string, string> = {
+      apikey: anonKey,
+      'Content-Type': 'application/json',
+    };
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+
+    const res = await fetch(endpoint.toString(), {
+      method: options.method || 'GET',
+      headers,
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    });
+
+    const text = await res.text();
+    let parsed: unknown = null;
+    try {
+      parsed = text ? JSON.parse(text) : null;
+    } catch {
+      parsed = null;
+    }
+
+    if (!res.ok) {
+      let errMsg = `Edge Function ${functionName} returned HTTP ${res.status}`;
+      if (parsed !== null && typeof parsed === 'object' && 'error' in parsed) {
+        const rawErr = (parsed as { error?: unknown }).error;
+        if (typeof rawErr === 'string' && rawErr.trim()) {
+          errMsg = rawErr;
+        }
+      }
+      return { data: null, error: errMsg, status: res.status };
+    }
+
+    return { data: parsed as T, error: null, status: res.status };
+  } catch (err) {
+    const message =
+      err instanceof Error
+        ? err.message
+        : `Unable to reach Edge Function ${functionName}.`;
+    return { data: null, error: message, status: 0 };
+  }
 }
