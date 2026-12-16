@@ -62,7 +62,7 @@ export function RequireAdmin({ children }: { children: React.ReactNode }) {
     return (
       <div className="mx-auto max-w-lg px-6 py-16">
         <div className="overflow-hidden rounded-lg border border-blue-200 bg-white text-center">
-          <div className="bg-blue-700 px-6 py-4 text-white">
+          <div className="bg-blue-900 px-6 py-4 text-white">
             <h1 className="text-lg font-bold text-white">Admin Access Required</h1>
           </div>
           <div className="p-8">

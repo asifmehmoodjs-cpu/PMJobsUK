@@ -62,7 +62,7 @@ function SavedJobsView() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg bg-blue-700 px-6 py-4 text-white">
+      <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
         <h1 className="text-xl font-bold text-white">Saved Jobs</h1>
         <p className="mt-1 text-xs text-blue-100">Roles bookmarked to your private UK candidate shortlist.</p>
       </div>
@@ -74,7 +74,7 @@ function SavedJobsView() {
           <p className="mt-1 text-xs text-slate-600">Save roles from the UK Job Board to review or track them here.</p>
           <Link
             to="/dashboard"
-            className="mt-4 inline-block rounded-md bg-blue-700 px-4 py-2 text-xs font-medium text-white hover:bg-blue-800"
+            className="mt-4 inline-block rounded-md bg-blue-900 px-4 py-2 text-xs font-medium text-white hover:bg-blue-950"
           >
             Browse UK jobs
           </Link>
@@ -92,7 +92,7 @@ function SavedJobsView() {
               <button
                 type="button"
                 onClick={() => removeSaved(r.id)}
-                className="rounded-md border border-blue-300 px-3 py-1.5 text-xs font-medium text-blue-800 hover:bg-blue-50"
+                className="rounded-md border border-blue-300 px-3 py-1.5 text-xs font-medium text-blue-900 hover:bg-blue-50"
               >
                 Remove
               </button>
@@ -125,7 +125,7 @@ function ApplicationsView() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg bg-blue-700 px-6 py-4 text-white">
+      <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
         <h1 className="text-xl font-bold text-white">Applications Tracker</h1>
         <p className="mt-1 text-xs text-blue-100">
           Your private application pipeline (Saved, Applied, Interview, Offer, Rejected).
@@ -148,7 +148,7 @@ function ApplicationsView() {
                 <p className="font-semibold text-slate-900">{app.title}</p>
                 <p className="text-xs text-slate-600">{app.company}</p>
               </div>
-              <span className="font-mono text-xs font-medium capitalize text-blue-800">{app.status}</span>
+              <span className="font-mono text-xs font-medium capitalize text-blue-900">{app.status}</span>
             </div>
           ))}
         </div>
@@ -161,7 +161,7 @@ function CvOptimiserShell() {
   const { profile } = useAuth();
   return (
     <div className="space-y-6">
-      <div className="rounded-lg bg-blue-700 px-6 py-4 text-white">
+      <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
         <h1 className="text-xl font-bold text-white">CV Optimiser</h1>
         <p className="mt-1 text-xs text-blue-100">
           Private PDF/DOCX upload to Supabase Storage (<span className="font-mono">cvs/{profile?.id}/...</span>) with UK PM ATS scoring.
@@ -169,14 +169,14 @@ function CvOptimiserShell() {
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="rounded-lg border border-blue-200 bg-white p-5">
-          <p className="text-xs font-semibold text-blue-700">Monthly AI Analyses Used</p>
+          <p className="text-xs font-semibold text-blue-900">Monthly AI Analyses Used</p>
           <p className="mt-2 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
             {profile?.cv_analyses_this_month ?? 0} / 15
           </p>
           <p className="mt-1 text-xs text-slate-600">Reset monthly · Step 6 wires upload & scorecard</p>
         </div>
         <div className="rounded-lg border border-blue-200 bg-white p-5">
-          <p className="text-xs font-semibold text-blue-700">Private Storage Bucket</p>
+          <p className="text-xs font-semibold text-blue-900">Private Storage Bucket</p>
           <p className="mt-2 font-mono text-sm font-semibold text-slate-900">cvs (5MB max, PDF/DOCX)</p>
           <p className="mt-1 text-xs text-slate-600">User-scoped RLS enforced; auto-purged after 30 days</p>
         </div>
@@ -205,7 +205,7 @@ function AlertsShell() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg bg-blue-700 px-6 py-4 text-white">
+      <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
         <h1 className="text-xl font-bold text-white">Job Alerts</h1>
         <p className="mt-1 text-xs text-blue-100">Instant, daily, or weekly UK PM role email digests.</p>
       </div>
@@ -226,7 +226,7 @@ function AlertsShell() {
                 <p className="font-semibold text-slate-900">{a.name}</p>
                 <p className="text-xs text-slate-600">{a.keywords}</p>
               </div>
-              <span className="font-mono text-xs font-medium capitalize text-blue-800">
+              <span className="font-mono text-xs font-medium capitalize text-blue-900">
                 {a.frequency} · {a.is_active ? 'Active' : 'Paused'}
               </span>
             </div>
@@ -282,7 +282,7 @@ function ProfileView() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-blue-700 px-6 py-4 text-white">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-blue-900 px-6 py-4 text-white">
         <div>
           <h1 className="text-xl font-bold text-white">Candidate Profile</h1>
           <p className="mt-1 text-xs text-blue-100">
@@ -293,7 +293,7 @@ function ProfileView() {
         <button
           type="button"
           onClick={() => navigate('/onboarding')}
-          className="rounded-md bg-white px-3.5 py-2 text-xs font-semibold text-blue-800 hover:bg-blue-50"
+          className="rounded-md bg-white px-3.5 py-2 text-xs font-semibold text-blue-900 hover:bg-blue-50"
         >
           Re-run onboarding wizard
         </button>
@@ -313,7 +313,7 @@ function ProfileView() {
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
             />
           </div>
           <div>
@@ -322,7 +322,7 @@ function ProfileView() {
               type="text"
               value={currentTitle}
               onChange={(e) => setCurrentTitle(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
             />
           </div>
           <div>
@@ -333,7 +333,7 @@ function ProfileView() {
               max={60}
               value={yearsExp}
               onChange={(e) => setYearsExp(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-600 focus:outline-none"
+              className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-800 focus:outline-none"
             />
           </div>
           <div>
@@ -341,7 +341,7 @@ function ProfileView() {
             <select
               value={workPref}
               onChange={(e) => setWorkPref(e.target.value as WorkPreference)}
-              className="mt-1.5 w-full rounded-md border border-blue-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="mt-1.5 w-full rounded-md border border-blue-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
             >
               <option value="perm">Permanent only</option>
               <option value="contract">Contract only</option>
@@ -354,7 +354,7 @@ function ProfileView() {
               type="text"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -364,7 +364,7 @@ function ProfileView() {
                 type="text"
                 value={postcodeArea}
                 onChange={(e) => setPostcodeArea(e.target.value.toUpperCase())}
-                className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
               />
             </div>
             <div>
@@ -375,7 +375,7 @@ function ProfileView() {
                 max={250}
                 value={radiusMiles}
                 onChange={(e) => setRadiusMiles(Number.parseInt(e.target.value || '25', 10))}
-                className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-600 focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-800 focus:outline-none"
               />
             </div>
           </div>
@@ -385,7 +385,7 @@ function ProfileView() {
               type="number"
               value={salaryMin}
               onChange={(e) => setSalaryMin(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-600 focus:outline-none"
+              className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-800 focus:outline-none"
             />
           </div>
           <div>
@@ -394,7 +394,7 @@ function ProfileView() {
               type="number"
               value={dayRateMin}
               onChange={(e) => setDayRateMin(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-600 focus:outline-none"
+              className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-800 focus:outline-none"
             />
           </div>
         </div>
@@ -409,7 +409,7 @@ function ProfileView() {
                 onClick={() => toggleItem(sectors, setSectors, s)}
                 className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                   sectors.includes(s)
-                    ? 'border-blue-700 bg-blue-50 text-blue-900'
+                    ? 'border-blue-900 bg-blue-50 text-blue-900'
                     : 'border-blue-200 text-slate-700 hover:bg-blue-50/50'
                 }`}
               >
@@ -429,7 +429,7 @@ function ProfileView() {
                 onClick={() => toggleItem(methodologies, setMethodologies, m)}
                 className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                   methodologies.includes(m)
-                    ? 'border-blue-700 bg-blue-700 text-white'
+                    ? 'border-blue-900 bg-blue-900 text-white'
                     : 'border-blue-200 text-slate-700 hover:bg-blue-50/50'
                 }`}
               >
@@ -443,7 +443,7 @@ function ProfileView() {
           <button
             type="submit"
             disabled={saving}
-            className="rounded-md bg-blue-700 px-5 py-2 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-50"
+            className="rounded-md bg-blue-900 px-5 py-2 text-xs font-medium text-white hover:bg-blue-950 disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save profile'}
           </button>
@@ -541,7 +541,7 @@ function SettingsView() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg bg-blue-700 px-6 py-4 text-white">
+      <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
         <h1 className="text-xl font-bold text-white">Account Settings & UK GDPR</h1>
         <p className="mt-1 text-xs text-blue-100">
           Manage your password, export your personal data, or permanently delete your account.
@@ -550,7 +550,7 @@ function SettingsView() {
 
       {/* Password Update */}
       <section className="overflow-hidden rounded-lg border border-blue-200 bg-white">
-        <div className="bg-blue-700 px-6 py-3 text-white">
+        <div className="bg-blue-900 px-6 py-3 text-white">
           <h2 className="text-sm font-semibold">Change Password</h2>
         </div>
         <div className="p-6">
@@ -562,13 +562,13 @@ function SettingsView() {
                 minLength={8}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
                 placeholder="••••••••"
               />
             </div>
             <button
               type="submit"
-              className="whitespace-nowrap rounded-md bg-blue-700 px-4 py-2 text-xs font-medium text-white hover:bg-blue-800"
+              className="whitespace-nowrap rounded-md bg-blue-900 px-4 py-2 text-xs font-medium text-white hover:bg-blue-950"
             >
               Update password
             </button>
@@ -579,7 +579,7 @@ function SettingsView() {
 
       {/* UK GDPR Data Export */}
       <section className="overflow-hidden rounded-lg border border-blue-200 bg-white">
-        <div className="bg-blue-700 px-6 py-3 text-white">
+        <div className="bg-blue-900 px-6 py-3 text-white">
           <h2 className="text-sm font-semibold">UK GDPR Data Export</h2>
         </div>
         <div className="p-6">
@@ -591,7 +591,7 @@ function SettingsView() {
             type="button"
             disabled={exporting}
             onClick={handleGdprExport}
-            className="mt-4 inline-flex items-center gap-2 rounded-md bg-blue-700 px-4 py-2 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-50"
+            className="mt-4 inline-flex items-center gap-2 rounded-md bg-blue-900 px-4 py-2 text-xs font-medium text-white hover:bg-blue-950 disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5" />
             {exporting ? 'Preparing archive...' : 'Download my data (JSON)'}
@@ -648,12 +648,12 @@ export function DashboardLayout() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col md:flex-row">
       {/* Mobile Sidebar Bar */}
-      <div className="flex items-center justify-between border-b border-blue-900 bg-blue-800 px-6 py-3 text-white md:hidden">
+      <div className="flex items-center justify-between border-b border-blue-950 bg-blue-950 px-6 py-3 text-white md:hidden">
         <span className="text-xs font-semibold text-white">Candidate Dashboard</span>
         <button
           type="button"
           onClick={() => setMobileNavOpen(!mobileNavOpen)}
-          className="rounded-md border border-blue-600 p-1.5 text-white hover:bg-blue-700"
+          className="rounded-md border border-blue-800 p-1.5 text-white hover:bg-blue-900"
         >
           {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>
@@ -663,9 +663,9 @@ export function DashboardLayout() {
       <aside
         className={`${
           mobileNavOpen ? 'block' : 'hidden'
-        } w-full shrink-0 border-b border-blue-900 bg-blue-800 p-4 text-white md:block md:w-64 md:border-r md:border-b-0`}
+        } w-full shrink-0 border-b border-blue-950 bg-blue-950 p-4 text-white md:block md:w-64 md:border-r md:border-b-0`}
       >
-        <div className="mb-4 border-b border-blue-700 pb-4">
+        <div className="mb-4 border-b border-blue-800 pb-4">
           <p className="truncate text-sm font-semibold text-white">
             {profile?.full_name || 'UK PM Member'}
           </p>
@@ -686,8 +686,8 @@ export function DashboardLayout() {
                 className={({ isActive }) =>
                   `flex items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium transition-colors ${
                     isActive
-                      ? 'bg-white text-blue-800 font-semibold shadow-xs'
-                      : 'text-blue-100 hover:bg-blue-700 hover:text-white'
+                      ? 'bg-white text-blue-950 font-semibold shadow-xs'
+                      : 'text-blue-100 hover:bg-blue-900 hover:text-white'
                   }`
                 }
               >
@@ -698,11 +698,11 @@ export function DashboardLayout() {
           })}
         </nav>
 
-        <div className="mt-6 space-y-1 border-t border-blue-700 pt-4">
+        <div className="mt-6 space-y-1 border-t border-blue-800 pt-4">
           {isAdminStaff && (
             <Link
               to="/admin"
-              className="flex items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-blue-100 hover:bg-blue-700 hover:text-white"
+              className="flex items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-blue-100 hover:bg-blue-900 hover:text-white"
             >
               <Shield className="h-4 w-4 shrink-0" />
               <span>Admin Console</span>
@@ -711,7 +711,7 @@ export function DashboardLayout() {
           <button
             type="button"
             onClick={handleSignOut}
-            className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-medium text-blue-100 hover:bg-blue-700 hover:text-white"
+            className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-medium text-blue-100 hover:bg-blue-900 hover:text-white"
           >
             <LogOut className="h-4 w-4 shrink-0" />
             <span>Sign out</span>
@@ -726,9 +726,9 @@ export function DashboardLayout() {
             index
             element={
               <div className="space-y-5">
-                <div className="rounded-lg bg-blue-700 px-6 py-4 text-white">
+                <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
                   <h1 className="text-xl font-bold text-white">Recommended UK PM Roles</h1>
-                  <p className="mt-1 text-xs text-blue-100">
+                  <p className="mt-1 text-xs text-blue-200">
                     Tailored to {profile?.location || 'UK'} · {profile?.work_preference || 'perm & contract'}
                   </p>
                 </div>
@@ -744,9 +744,9 @@ export function DashboardLayout() {
             path="tools"
             element={
               <div className="space-y-5">
-                <div className="rounded-lg bg-blue-700 px-6 py-4 text-white">
+                <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
                   <h1 className="text-xl font-bold text-white">Free UK PM Career Toolkit</h1>
-                  <p className="mt-1 text-xs text-blue-100">
+                  <p className="mt-1 text-xs text-blue-200">
                     Salary benchmarks, UK certifications, and STAR interview prep.
                   </p>
                 </div>

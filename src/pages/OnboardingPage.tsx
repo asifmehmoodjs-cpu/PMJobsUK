@@ -78,7 +78,7 @@ export function OnboardingPage() {
   return (
     <div className="mx-auto max-w-2xl px-6 py-12">
       <div className="overflow-hidden rounded-lg border border-blue-200 bg-white">
-        <div className="flex items-center justify-between bg-blue-700 px-8 py-5 text-white">
+        <div className="flex items-center justify-between bg-blue-900 px-8 py-5 text-white">
           <div>
             <p className="text-xs font-medium text-blue-100">UK PM Profile Setup</p>
             <h1 className="mt-1 text-xl font-bold text-white">Tailor PMJobsUK to your career</h1>
@@ -95,7 +95,7 @@ export function OnboardingPage() {
               <div
                 key={idx}
                 className={`h-1.5 rounded-full transition-colors ${
-                  idx <= step ? 'bg-blue-700' : 'bg-blue-100'
+                  idx <= step ? 'bg-blue-900' : 'bg-blue-100'
                 }`}
               />
             ))}
@@ -116,7 +116,7 @@ export function OnboardingPage() {
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
                     placeholder="Alex Taylor"
                   />
                 </div>
@@ -127,7 +127,7 @@ export function OnboardingPage() {
                     type="text"
                     value={currentTitle}
                     onChange={(e) => setCurrentTitle(e.target.value)}
-                    className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
                     placeholder="Senior Project Manager, Delivery Manager, PMO Lead..."
                   />
                 </div>
@@ -142,7 +142,7 @@ export function OnboardingPage() {
                     max={50}
                     value={yearsExp}
                     onChange={(e) => setYearsExp(Math.max(0, Number.parseInt(e.target.value || '0', 10)))}
-                    className="mt-1.5 w-32 rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-600 focus:outline-none"
+                    className="mt-1.5 w-32 rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-800 focus:outline-none"
                   />
                 </div>
               </>
@@ -162,12 +162,12 @@ export function OnboardingPage() {
                           onClick={() => toggleArrayItem(sectors, setSectors, sector)}
                           className={`flex items-center justify-between rounded-md border px-3 py-2 text-left text-xs font-medium transition-colors ${
                             active
-                              ? 'border-blue-700 bg-blue-50 text-blue-900'
+                              ? 'border-blue-900 bg-blue-50 text-blue-900'
                               : 'border-blue-200 bg-white text-slate-700 hover:bg-blue-50/50'
                           }`}
                         >
                           <span>{sector}</span>
-                          {active && <Check className="h-3.5 w-3.5 text-blue-700" />}
+                          {active && <Check className="h-3.5 w-3.5 text-blue-900" />}
                         </button>
                       );
                     })}
@@ -186,7 +186,7 @@ export function OnboardingPage() {
                           onClick={() => toggleArrayItem(methodologies, setMethodologies, method)}
                           className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                             active
-                              ? 'border-blue-700 bg-blue-700 text-white'
+                              ? 'border-blue-900 bg-blue-900 text-white'
                               : 'border-blue-200 bg-white text-slate-700 hover:bg-blue-50/50'
                           }`}
                         >
@@ -213,12 +213,12 @@ export function OnboardingPage() {
                           onClick={() => toggleArrayItem(certifications, setCertifications, cert)}
                           className={`flex items-center justify-between rounded-md border px-3 py-2 text-left text-xs font-medium transition-colors ${
                             active
-                              ? 'border-blue-700 bg-blue-50 text-blue-900'
+                              ? 'border-blue-900 bg-blue-50 text-blue-900'
                               : 'border-blue-200 bg-white text-slate-700 hover:bg-blue-50/50'
                           }`}
                         >
                           <span>{cert}</span>
-                          {active && <Check className="h-3.5 w-3.5 text-blue-700" />}
+                          {active && <Check className="h-3.5 w-3.5 text-blue-900" />}
                         </button>
                       );
                     })}
@@ -232,7 +232,7 @@ export function OnboardingPage() {
                       type="text"
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
-                      className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                      className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
                       placeholder="London, Manchester, Edinburgh..."
                     />
                   </div>
@@ -243,7 +243,7 @@ export function OnboardingPage() {
                       maxLength={8}
                       value={postcodeArea}
                       onChange={(e) => setPostcodeArea(e.target.value.toUpperCase())}
-                      className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                      className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
                       placeholder="EC2N"
                     />
                   </div>
@@ -254,7 +254,7 @@ export function OnboardingPage() {
                   <select
                     value={radiusMiles}
                     onChange={(e) => setRadiusMiles(Number.parseInt(e.target.value, 10))}
-                    className="mt-1.5 w-48 rounded-md border border-blue-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="mt-1.5 w-48 rounded-md border border-blue-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
                   >
                     <option value={10}>Within 10 miles</option>
                     <option value={25}>Within 25 miles</option>
@@ -270,7 +270,7 @@ export function OnboardingPage() {
               <>
                 <div>
                   <p className="text-xs font-medium text-slate-700">Preferred Engagement Type</p>
-                  <div className="mt-2 grid grid-cols-3 gap-2 rounded-md bg-blue-700 p-1">
+                  <div className="mt-2 grid grid-cols-3 gap-2 rounded-md bg-blue-900 p-1">
                     {[
                       { id: 'perm' as const, label: 'Permanent' },
                       { id: 'contract' as const, label: 'Contract' },
@@ -282,8 +282,8 @@ export function OnboardingPage() {
                         onClick={() => setWorkPreference(opt.id)}
                         className={`rounded px-3 py-2 text-xs font-medium transition-colors ${
                           workPreference === opt.id
-                            ? 'bg-white text-blue-800 font-semibold shadow-xs'
-                            : 'text-blue-100 hover:bg-blue-600 hover:text-white'
+                            ? 'bg-white text-blue-900 font-semibold shadow-xs'
+                            : 'text-blue-100 hover:bg-blue-800 hover:text-white'
                         }`}
                       >
                         {opt.label}
@@ -304,7 +304,7 @@ export function OnboardingPage() {
                         step={1000}
                         value={targetSalary}
                         onChange={(e) => setTargetSalary(e.target.value)}
-                        className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-600 focus:outline-none"
+                        className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-800 focus:outline-none"
                       />
                     </div>
                   )}
@@ -320,7 +320,7 @@ export function OnboardingPage() {
                         step={25}
                         value={targetDayRate}
                         onChange={(e) => setTargetDayRate(e.target.value)}
-                        className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-600 focus:outline-none"
+                        className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 font-mono text-sm text-slate-900 tabular-nums focus:border-blue-800 focus:outline-none"
                       />
                     </div>
                   )}
@@ -334,7 +334,7 @@ export function OnboardingPage() {
               <button
                 type="button"
                 onClick={() => setStep(step - 1)}
-                className="inline-flex items-center gap-1 rounded-md border border-blue-300 px-4 py-2 text-xs font-medium text-blue-800 hover:bg-blue-50"
+                className="inline-flex items-center gap-1 rounded-md border border-blue-300 px-4 py-2 text-xs font-medium text-blue-900 hover:bg-blue-50"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 Back
@@ -347,7 +347,7 @@ export function OnboardingPage() {
               <button
                 type="button"
                 onClick={() => setStep(step + 1)}
-                className="inline-flex items-center gap-1 rounded-md bg-blue-700 px-4 py-2 text-xs font-medium text-white hover:bg-blue-800"
+                className="inline-flex items-center gap-1 rounded-md bg-blue-900 px-4 py-2 text-xs font-medium text-white hover:bg-blue-950"
               >
                 Continue
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -357,7 +357,7 @@ export function OnboardingPage() {
                 type="button"
                 disabled={saving}
                 onClick={handleComplete}
-                className="rounded-md bg-blue-700 px-5 py-2 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-50"
+                className="rounded-md bg-blue-900 px-5 py-2 text-xs font-medium text-white hover:bg-blue-950 disabled:opacity-50"
               >
                 {saving ? 'Saving profile...' : 'Finish setup'}
               </button>

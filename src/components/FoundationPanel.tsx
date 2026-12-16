@@ -101,7 +101,7 @@ export function FoundationPanel() {
       {/* Architecture Summary */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-lg border border-blue-200 bg-white p-5">
-          <p className="text-xs font-semibold text-blue-700">PostgreSQL Tables</p>
+          <p className="text-xs font-semibold text-blue-900">PostgreSQL Tables</p>
           <p className="mt-2 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
             {summary?.tables.length ?? 23}
           </p>
@@ -109,13 +109,13 @@ export function FoundationPanel() {
         </div>
 
         <div className="rounded-lg border border-blue-200 bg-white p-5">
-          <p className="text-xs font-semibold text-blue-700">Secrets Isolation</p>
+          <p className="text-xs font-semibold text-blue-900">Secrets Isolation</p>
           <p className="mt-2 font-mono text-2xl font-semibold text-slate-900">AES-256-GCM</p>
           <p className="mt-1 text-xs text-slate-600">Server-only service role</p>
         </div>
 
         <div className="rounded-lg border border-blue-200 bg-white p-5">
-          <p className="text-xs font-semibold text-blue-700">Free-Tier DB Budget</p>
+          <p className="text-xs font-semibold text-blue-900">Free-Tier DB Budget</p>
           <p className="mt-2 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
             {summary?.dbHealth?.database_mb !== undefined ? `${summary.dbHealth.database_mb} MB` : '0.0 MB'} / 500 MB
           </p>
@@ -123,7 +123,7 @@ export function FoundationPanel() {
         </div>
 
         <div className="rounded-lg border border-blue-200 bg-white p-5">
-          <p className="text-xs font-semibold text-blue-700">Seed Dataset Ready</p>
+          <p className="text-xs font-semibold text-blue-900">Seed Dataset Ready</p>
           <p className="mt-2 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
             {(summary?.seedCounts.certifications ?? 0) +
               (summary?.seedCounts.salaryBenchmarks ?? 0) +
@@ -137,8 +137,8 @@ export function FoundationPanel() {
       {/* AES-256-GCM Verification & Environment Check */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className="overflow-hidden rounded-lg border border-blue-200 bg-white">
-          <div className="flex items-center gap-2 bg-blue-700 px-6 py-3.5 text-white">
-            <KeyRound className="h-4 w-4 text-blue-100" />
+          <div className="flex items-center gap-2 bg-blue-900 px-6 py-3.5 text-white">
+            <KeyRound className="h-4 w-4 text-blue-200" />
             <h2 className="text-base font-semibold">AES-256-GCM Secret Encryption Check</h2>
           </div>
           <div className="p-6">
@@ -157,13 +157,13 @@ export function FoundationPanel() {
                     type="text"
                     value={sampleSecret}
                     onChange={(e) => setSampleSecret(e.target.value)}
-                    className="w-full rounded-md border border-blue-200 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded-md border border-blue-200 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
                     placeholder="Paste any test key"
                   />
                   <button
                     type="submit"
                     disabled={testingCrypto}
-                    className="shrink-0 whitespace-nowrap rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-800 disabled:opacity-50"
+                    className="shrink-0 whitespace-nowrap rounded-md bg-blue-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-950 disabled:opacity-50"
                   >
                     {testingCrypto ? 'Verifying...' : 'Verify Crypto'}
                   </button>
@@ -178,10 +178,10 @@ export function FoundationPanel() {
             )}
 
             {cryptoResult && (
-              <div className="mt-4 space-y-2 rounded-md border border-blue-200 bg-blue-50/50 p-4 text-xs">
+              <div className="mt-4 space-y-2 rounded-md border border-blue-200 bg-blue-50/40 p-4 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-slate-600">Client Masked Display</span>
-                  <span className="font-mono font-semibold text-blue-900">{cryptoResult.masked}</span>
+                  <span className="font-mono font-semibold text-blue-950">{cryptoResult.masked}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-slate-600">Ciphertext Prefix</span>
@@ -204,8 +204,8 @@ export function FoundationPanel() {
         </section>
 
         <section className="overflow-hidden rounded-lg border border-blue-200 bg-white">
-          <div className="flex items-center gap-2 bg-blue-700 px-6 py-3.5 text-white">
-            <ShieldCheck className="h-4 w-4 text-blue-100" />
+          <div className="flex items-center gap-2 bg-blue-900 px-6 py-3.5 text-white">
+            <ShieldCheck className="h-4 w-4 text-blue-200" />
             <h2 className="text-base font-semibold">Environment Readiness (Boolean Only)</h2>
           </div>
           <div className="p-6">
@@ -236,8 +236,8 @@ export function FoundationPanel() {
 
       {/* First Admin Promotion Guide */}
       <section className="overflow-hidden rounded-lg border border-blue-200 bg-white">
-        <div className="flex items-center gap-2 bg-blue-700 px-6 py-3.5 text-white">
-          <Terminal className="h-4 w-4 text-blue-100" />
+        <div className="flex items-center gap-2 bg-blue-900 px-6 py-3.5 text-white">
+          <Terminal className="h-4 w-4 text-blue-200" />
           <h2 className="text-base font-semibold">First Admin Promotion & Database Seeding</h2>
         </div>
         <div className="p-6">
@@ -245,13 +245,13 @@ export function FoundationPanel() {
             After running the migrations in <span className="font-mono text-xs text-slate-800">supabase/migrations/</span> and signing up your first account, seed reference data and promote your Super Admin:
           </p>
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-md border border-blue-900 bg-blue-950 p-4 text-xs text-blue-50">
+            <div className="rounded-md border border-blue-950 bg-blue-950 p-4 text-xs text-blue-50">
               <p className="mb-2 text-blue-300">CLI Commands</p>
               <pre className="overflow-x-auto font-mono leading-relaxed">
                 {`npm run db:seed\nnpm run admin:promote -- you@example.com super_admin`}
               </pre>
             </div>
-            <div className="rounded-md border border-blue-900 bg-blue-950 p-4 text-xs text-blue-50">
+            <div className="rounded-md border border-blue-950 bg-blue-950 p-4 text-xs text-blue-50">
               <p className="mb-2 text-blue-300">Supabase SQL Editor Equivalent</p>
               <pre className="overflow-x-auto font-mono leading-relaxed">
                 {`UPDATE public.profiles\nSET role = 'super_admin'\nWHERE email = 'you@example.com';`}
@@ -263,17 +263,17 @@ export function FoundationPanel() {
 
       {/* 23-Table RLS Matrix */}
       <section className="overflow-hidden rounded-lg border border-blue-200 bg-white">
-        <div className="flex items-center justify-between bg-blue-700 px-6 py-4 text-white">
+        <div className="flex items-center justify-between bg-blue-900 px-6 py-4 text-white">
           <div className="flex items-center gap-2">
-            <Lock className="h-4 w-4 text-blue-100" />
+            <Lock className="h-4 w-4 text-blue-200" />
             <h2 className="text-base font-semibold text-white">Row Level Security (RLS) Table Matrix</h2>
           </div>
-          <span className="font-mono text-xs text-blue-100 tabular-nums">23 / 23 Protected</span>
+          <span className="font-mono text-xs text-blue-200 tabular-nums">23 / 23 Protected</span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-blue-700 bg-blue-600 text-xs font-semibold text-white">
+            <thead className="border-b border-blue-950 bg-blue-800 text-xs font-semibold text-white">
               <tr>
                 <th className="px-6 py-3">Table</th>
                 <th className="px-6 py-3">Domain</th>
@@ -282,8 +282,8 @@ export function FoundationPanel() {
             </thead>
             <tbody className="divide-y divide-blue-100">
               {summary?.tables.map((t) => (
-                <tr key={t.name} className="hover:bg-blue-50/50">
-                  <td className="px-6 py-2.5 font-mono text-xs font-medium text-blue-900">{t.name}</td>
+                <tr key={t.name} className="hover:bg-blue-50/40">
+                  <td className="px-6 py-2.5 font-mono text-xs font-medium text-blue-950">{t.name}</td>
                   <td className="px-6 py-2.5 text-xs text-slate-600">{t.category}</td>
                   <td className="px-6 py-2.5 text-xs text-slate-700">{t.rls}</td>
                 </tr>

@@ -45,7 +45,7 @@ export function LoginPage() {
       {!supabaseConfigured && <SupabaseEnvBanner />}
 
       <div className="overflow-hidden rounded-lg border border-blue-200 bg-white">
-        <div className="bg-blue-700 px-8 py-5 text-white">
+        <div className="bg-blue-900 px-8 py-5 text-white">
           <h1 className="text-xl font-bold text-white">Sign in to PMJobsUK</h1>
           <p className="mt-1 text-xs text-blue-100">
             Access saved UK PM jobs, alerts, CV optimisation, and your career tracker.
@@ -72,7 +72,7 @@ export function LoginPage() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
                 placeholder="name@company.co.uk"
               />
             </div>
@@ -82,7 +82,7 @@ export function LoginPage() {
                 <label htmlFor="login-password" className="block text-xs font-medium text-slate-700">
                   Password
                 </label>
-                <Link to="/forgot-password" className="text-xs font-medium text-blue-700 hover:underline">
+                <Link to="/forgot-password" className="text-xs font-medium text-blue-900 hover:underline">
                   Forgot password?
                 </Link>
               </div>
@@ -93,7 +93,7 @@ export function LoginPage() {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
                 placeholder="••••••••"
               />
             </div>
@@ -101,7 +101,7 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={submitting || !supabaseConfigured}
-              className="w-full rounded-md bg-blue-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-800 disabled:opacity-50"
+              className="w-full rounded-md bg-blue-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-950 disabled:opacity-50"
             >
               {submitting ? 'Signing in...' : 'Sign in'}
             </button>
@@ -109,7 +109,7 @@ export function LoginPage() {
 
           <p className="mt-6 text-center text-xs text-slate-600">
             New to PMJobsUK?{' '}
-            <Link to="/register" className="font-semibold text-blue-700 hover:underline">
+            <Link to="/register" className="font-semibold text-blue-900 hover:underline">
               Create free account
             </Link>
           </p>
@@ -172,7 +172,7 @@ export function RegisterPage() {
       <div className="overflow-hidden rounded-lg border border-blue-200 bg-white">
         {!publicConfig.registration_enabled ? (
           <>
-            <div className="bg-blue-700 px-8 py-5 text-white text-center">
+            <div className="bg-blue-900 px-8 py-5 text-white text-center">
               <h1 className="text-xl font-bold text-white">Registration Temporarily Paused</h1>
             </div>
             <div className="space-y-4 p-8 text-center">
@@ -181,7 +181,7 @@ export function RegisterPage() {
               </p>
               <Link
                 to="/login"
-                className="inline-block rounded-md bg-blue-700 px-4 py-2 text-xs font-medium text-white hover:bg-blue-800"
+                className="inline-block rounded-md bg-blue-900 px-4 py-2 text-xs font-medium text-white hover:bg-blue-950"
               >
                 Return to sign in
               </Link>
@@ -189,11 +189,11 @@ export function RegisterPage() {
           </>
         ) : verificationSent ? (
           <>
-            <div className="bg-blue-700 px-8 py-5 text-white text-center">
+            <div className="bg-blue-900 px-8 py-5 text-white text-center">
               <h1 className="text-xl font-bold text-white">Check your inbox</h1>
             </div>
             <div className="space-y-4 p-8 text-center">
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 text-blue-700">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 text-blue-900">
                 <Mail className="h-5 w-5" />
               </div>
               <p className="text-sm text-slate-600">
@@ -206,11 +206,11 @@ export function RegisterPage() {
                 <button
                   type="button"
                   onClick={handleResend}
-                  className="rounded-md border border-blue-300 px-4 py-2 text-xs font-medium text-blue-800 hover:bg-blue-50"
+                  className="rounded-md border border-blue-300 px-4 py-2 text-xs font-medium text-blue-900 hover:bg-blue-50"
                 >
                   Resend verification email
                 </button>
-                <Link to="/login" className="text-xs font-semibold text-blue-700 hover:underline">
+                <Link to="/login" className="text-xs font-semibold text-blue-900 hover:underline">
                   Back to sign in
                 </Link>
               </div>
@@ -218,7 +218,7 @@ export function RegisterPage() {
           </>
         ) : (
           <>
-            <div className="bg-blue-700 px-8 py-5 text-white">
+            <div className="bg-blue-900 px-8 py-5 text-white">
               <h1 className="text-xl font-bold text-white">Create your free PMJobsUK account</h1>
               <p className="mt-1 text-xs text-blue-100">
                 Built for UK Project Managers, Programme Managers, PMO Analysts & Delivery Leads.
@@ -245,7 +245,7 @@ export function RegisterPage() {
                     autoComplete="name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
                     placeholder="Alex Taylor"
                   />
                 </div>
@@ -261,7 +261,7 @@ export function RegisterPage() {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
                     placeholder="name@company.co.uk"
                   />
                 </div>
@@ -278,7 +278,7 @@ export function RegisterPage() {
                     autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
                     placeholder="••••••••"
                   />
                 </div>
@@ -286,7 +286,7 @@ export function RegisterPage() {
                 <button
                   type="submit"
                   disabled={submitting || !supabaseConfigured}
-                  className="w-full rounded-md bg-blue-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-800 disabled:opacity-50"
+                  className="w-full rounded-md bg-blue-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-950 disabled:opacity-50"
                 >
                   {submitting ? 'Creating account...' : 'Create free account'}
                 </button>
@@ -294,7 +294,7 @@ export function RegisterPage() {
 
               <p className="mt-6 text-center text-xs text-slate-600">
                 Already have an account?{' '}
-                <Link to="/login" className="font-semibold text-blue-700 hover:underline">
+                <Link to="/login" className="font-semibold text-blue-900 hover:underline">
                   Sign in
                 </Link>
               </p>
@@ -330,7 +330,7 @@ export function ForgotPasswordPage() {
     <div className="mx-auto max-w-md px-6 py-12">
       {!supabaseConfigured && <SupabaseEnvBanner />}
       <div className="overflow-hidden rounded-lg border border-blue-200 bg-white">
-        <div className="bg-blue-700 px-8 py-5 text-white">
+        <div className="bg-blue-900 px-8 py-5 text-white">
           <h1 className="text-xl font-bold text-white">Reset your password</h1>
           <p className="mt-1 text-xs text-blue-100">
             Enter your registered email and we will send a secure reset link.
@@ -344,7 +344,7 @@ export function ForgotPasswordPage() {
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>If an account exists for {email}, a reset link has been sent.</span>
               </div>
-              <Link to="/login" className="block text-center text-xs font-semibold text-blue-700 hover:underline">
+              <Link to="/login" className="block text-center text-xs font-semibold text-blue-900 hover:underline">
                 Return to sign in
               </Link>
             </div>
@@ -363,14 +363,14 @@ export function ForgotPasswordPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
                   placeholder="name@company.co.uk"
                 />
               </div>
               <button
                 type="submit"
                 disabled={submitting || !supabaseConfigured}
-                className="w-full rounded-md bg-blue-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50"
+                className="w-full rounded-md bg-blue-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-950 disabled:opacity-50"
               >
                 {submitting ? 'Sending link...' : 'Send reset link'}
               </button>
@@ -415,7 +415,7 @@ export function ResetPasswordPage() {
     <div className="mx-auto max-w-md px-6 py-12">
       {!supabaseConfigured && <SupabaseEnvBanner />}
       <div className="overflow-hidden rounded-lg border border-blue-200 bg-white">
-        <div className="bg-blue-700 px-8 py-5 text-white">
+        <div className="bg-blue-900 px-8 py-5 text-white">
           <h1 className="text-xl font-bold text-white">Choose a new password</h1>
           <p className="mt-1 text-xs text-blue-100">
             Enter a new password for your PMJobsUK account.
@@ -439,7 +439,7 @@ export function ResetPasswordPage() {
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
               />
             </div>
             <div>
@@ -453,13 +453,13 @@ export function ResetPasswordPage() {
                 minLength={8}
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-blue-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
               />
             </div>
             <button
               type="submit"
               disabled={submitting || !supabaseConfigured}
-              className="w-full rounded-md bg-blue-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50"
+              className="w-full rounded-md bg-blue-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-950 disabled:opacity-50"
             >
               {submitting ? 'Updating password...' : 'Update password'}
             </button>
