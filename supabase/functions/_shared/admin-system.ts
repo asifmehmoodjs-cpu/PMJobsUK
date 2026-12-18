@@ -296,7 +296,7 @@ export async function handleSystemAction(
       getSettingsMap(supabaseAdmin, keys),
       supabaseAdmin
         .from('cv_analyses')
-        .select('id, user_id, target_role, overall_score, model_used, created_at')
+        .select('id, user_id, job_title_target, overall_score, model_used, created_at')
         .order('created_at', { ascending: false })
         .limit(25),
     ]);
@@ -315,7 +315,14 @@ export async function handleSystemAction(
         ai_cover_letter_prompt: String(map.get('ai_cover_letter_prompt')?.value ?? ''),
         ai_star_builder_prompt: String(map.get('ai_star_builder_prompt')?.value ?? ''),
       },
-      usage: usageRows ?? [],
+      usage: (usageRows ?? []).map((u) => ({
+        id: u.id,
+        user_id: u.user_id,
+        target_role: u.job_title_target || 'General UK PM',
+        overall_score: u.overall_score,
+        model_used: u.model_used,
+        created_at: u.created_at,
+      })),
     };
   }
 
@@ -438,8 +445,30 @@ export async function handleSystemAction(
       'application_retention_months',
       'candidate_inactive_months',
       'max_bulk_cv_upload',
+      'uk_tax_rates',
     ];
     const map = await getSettingsMap(supabaseAdmin, keys);
+    const defaultTaxRates = {
+      tax_year: '2025/26 (Estimate)',
+      personal_allowance: 12570,
+      basic_rate_limit: 50270,
+      higher_rate_limit: 125140,
+      basic_rate: 0.2,
+      higher_rate: 0.4,
+      additional_rate: 0.45,
+      employee_ni_main: 0.08,
+      employee_ni_upper: 0.02,
+      employer_ni_rate: 0.15,
+      employer_ni_threshold: 5000,
+      corp_tax_small: 0.19,
+      dividend_allowance: 500,
+      dividend_basic: 0.0875,
+      dividend_higher: 0.3375,
+      umbrella_weekly_margin: 25,
+    };
+    const rawTax = map.get('uk_tax_rates')?.value;
+    const ukTaxRates =
+      rawTax && typeof rawTax === 'object' ? { ...defaultTaxRates, ...(rawTax as Record<string, unknown>) } : defaultTaxRates;
 
     return {
       settings: {
@@ -457,6 +486,7 @@ export async function handleSystemAction(
         application_retention_months: Number(map.get('application_retention_months')?.value ?? 12) || 12,
         candidate_inactive_months: Number(map.get('candidate_inactive_months')?.value ?? 24) || 24,
         max_bulk_cv_upload: Number(map.get('max_bulk_cv_upload')?.value ?? 25) || 25,
+        uk_tax_rates: ukTaxRates,
       },
     };
   }
@@ -479,6 +509,26 @@ export async function handleSystemAction(
         application_retention_months: z.number().int().min(1).max(60),
         candidate_inactive_months: z.number().int().min(3).max(60),
         max_bulk_cv_upload: z.number().int().min(1).max(100),
+        uk_tax_rates: z
+          .object({
+            tax_year: z.string().trim().min(2).max(40),
+            personal_allowance: z.number().min(0).max(50000),
+            basic_rate_limit: z.number().min(10000).max(200000),
+            higher_rate_limit: z.number().min(50000).max(500000),
+            basic_rate: z.number().min(0).max(1),
+            higher_rate: z.number().min(0).max(1),
+            additional_rate: z.number().min(0).max(1),
+            employee_ni_main: z.number().min(0).max(1),
+            employee_ni_upper: z.number().min(0).max(1),
+            employer_ni_rate: z.number().min(0).max(1),
+            employer_ni_threshold: z.number().min(0).max(50000),
+            corp_tax_small: z.number().min(0).max(1),
+            dividend_allowance: z.number().min(0).max(20000),
+            dividend_basic: z.number().min(0).max(1),
+            dividend_higher: z.number().min(0).max(1),
+            umbrella_weekly_margin: z.number().min(0).max(500),
+          })
+          .optional(),
       })
       .safeParse(payload);
     if (!parsed.success) {
@@ -486,7 +536,9 @@ export async function handleSystemAction(
     }
     const d = parsed.data;
     await Promise.all(
-      Object.entries(d).map(([key, value]) => upsertSetting(supabaseAdmin, { key, value, updatedBy: actor.id }))
+      Object.entries(d)
+        .filter(([, value]) => value !== undefined)
+        .map(([key, value]) => upsertSetting(supabaseAdmin, { key, value, updatedBy: actor.id }))
     );
 
     await writeAdminLog(supabaseAdmin, actor, 'settings.platform_update', 'settings', 'platform', 'Updated platform settings');
@@ -495,37 +547,60 @@ export async function handleSystemAction(
 
   if (action === 'get_system_health') {
     assertRole(actor, ['admin', 'super_admin']);
-    const [dbHealthRes, latestFetchRun, latestAlert, latestCvParse, recentErrors, cvsBytesRes, mediaBytesRes] =
-      await Promise.all([
-        supabaseAdmin.rpc('get_database_health'),
-        supabaseAdmin
-          .from('fetch_runs')
-          .select('id, status, started_at, completed_at, new_count, error_count')
-          .order('started_at', { ascending: false })
-          .limit(1)
-          .maybeSingle(),
-        supabaseAdmin
-          .from('alert_logs')
-          .select('sent_at, status')
-          .order('sent_at', { ascending: false })
-          .limit(1)
-          .maybeSingle(),
-        supabaseAdmin
-          .from('cvs')
-          .select('parsed_at, parse_status')
-          .not('parsed_at', 'is', null)
-          .order('parsed_at', { ascending: false })
-          .limit(1)
-          .maybeSingle(),
-        supabaseAdmin
-          .from('fetch_logs')
-          .select('id, source_id, level, message, created_at')
-          .eq('level', 'error')
-          .order('created_at', { ascending: false })
-          .limit(15),
-        supabaseAdmin.from('cvs').select('file_size_bytes').eq('is_deleted', false).limit(5000),
-        supabaseAdmin.from('media_assets').select('size_bytes').limit(2000),
-      ]);
+    const [
+      dbHealthRes,
+      latestFetchRun,
+      latestAlert,
+      latestCvParse,
+      latestCertReminder,
+      latestCleanup,
+      recentErrors,
+      cvsBytesRes,
+      mediaBytesRes,
+    ] = await Promise.all([
+      supabaseAdmin.rpc('get_database_health'),
+      supabaseAdmin
+        .from('fetch_runs')
+        .select('id, status, started_at, completed_at, new_count, error_count')
+        .order('started_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabaseAdmin
+        .from('alert_logs')
+        .select('sent_at, status')
+        .order('sent_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabaseAdmin
+        .from('cvs')
+        .select('parsed_at, parse_status')
+        .not('parsed_at', 'is', null)
+        .order('parsed_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabaseAdmin
+        .from('user_certifications')
+        .select('reminder_sent_at')
+        .not('reminder_sent_at', 'is', null)
+        .order('reminder_sent_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabaseAdmin
+        .from('admin_logs')
+        .select('created_at, summary')
+        .eq('action', 'system.cleanup')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabaseAdmin
+        .from('fetch_logs')
+        .select('id, source_id, level, message, created_at')
+        .eq('level', 'error')
+        .order('created_at', { ascending: false })
+        .limit(15),
+      supabaseAdmin.from('cvs').select('file_size_bytes').eq('is_deleted', false).limit(5000),
+      supabaseAdmin.from('media_assets').select('size_bytes').limit(2000),
+    ]);
 
     const cvStorageBytes = (cvsBytesRes.data ?? []).reduce((sum, r) => sum + Number(r.file_size_bytes || 0), 0);
     const mediaStorageBytes = (mediaBytesRes.data ?? []).reduce((sum, r) => sum + Number(r.size_bytes || 0), 0);
@@ -556,6 +631,20 @@ export async function handleSystemAction(
           lastRunAt: latestAlert.data?.sent_at ?? null,
           status: latestAlert.data?.status ?? 'not_run_yet',
           detail: latestAlert.data ? `Latest alert status: ${latestAlert.data.status}` : 'No alert sends recorded',
+        },
+        {
+          name: 'cert-reminders',
+          lastRunAt: latestCertReminder.data?.reminder_sent_at ?? null,
+          status: latestCertReminder.data?.reminder_sent_at ? 'completed' : 'not_run_yet',
+          detail: latestCertReminder.data?.reminder_sent_at
+            ? `Last reminder sent ${latestCertReminder.data.reminder_sent_at.slice(0, 10)}`
+            : 'No certificate reminders sent yet',
+        },
+        {
+          name: 'cleanup',
+          lastRunAt: latestCleanup.data?.created_at ?? null,
+          status: latestCleanup.data ? 'completed' : 'not_run_yet',
+          detail: latestCleanup.data?.summary || 'No scheduled retention cleanup recorded yet',
         },
       ],
       envPresence: [

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import {
+  ArrowLeft,
   Bell,
   Bookmark,
   Briefcase,
@@ -27,6 +28,12 @@ import { OverviewView } from '../components/dashboard/OverviewView';
 import { CvManagerView } from '../components/dashboard/CvManagerView';
 import { ApplicationsView } from '../components/dashboard/ApplicationsView';
 import { CandidateProfileView } from '../components/dashboard/CandidateProfileView';
+import { CvOptimiserTool } from '../components/tools/CvOptimiserTool';
+import { JobAlertsTool } from '../components/tools/JobAlertsTool';
+import { CoverLetterTool } from '../components/tools/CoverLetterTool';
+import { InterviewPrepTool } from '../components/tools/InterviewPrepTool';
+import { CertificationTrackerTool } from '../components/tools/CertificationTrackerTool';
+import { ToolRenderer } from '../components/tools/ToolRenderer';
 import { callEdgeFunction, getPublicSupabaseConfig, getSupabaseBrowserClient } from '../../lib/supabase/client';
 import type { ToolRegistryItem } from '../../lib/supabase/types';
 
@@ -137,6 +144,25 @@ function SavedJobsView() {
   );
 }
 
+function resolveDashboardToolPath(tool: ToolRegistryItem): string {
+  switch (tool.slug) {
+    case 'cv-optimiser':
+      return '/dashboard/optimiser';
+    case 'job-alerts':
+      return '/dashboard/alerts';
+    case 'application-tracker':
+      return '/dashboard/applications';
+    case 'cover-letter-generator':
+      return '/dashboard/tools/cover-letter';
+    case 'interview-prep':
+      return '/dashboard/tools/interview-prep';
+    case 'certification-tracker':
+      return '/dashboard/tools/certifications';
+    default:
+      return `/dashboard/tools/${tool.slug}`;
+  }
+}
+
 function CandidateToolsView() {
   const [tools, setTools] = useState<ToolRegistryItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -147,7 +173,6 @@ function CandidateToolsView() {
       .from('tools')
       .select('*')
       .eq('is_enabled', true)
-      .in('audience', ['candidate', 'both'])
       .order('sort_order', { ascending: true })
       .then(({ data }) => {
         setTools((data as ToolRegistryItem[]) || []);
@@ -159,9 +184,9 @@ function CandidateToolsView() {
     <div className="space-y-5">
       <PageMeta title="Candidate Career Tools — PMJobsUK" noindex />
       <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
-        <h1 className="text-xl font-bold text-white">Candidate PM Career Tools</h1>
+        <h1 className="text-xl font-bold text-white">UK PM Career Toolkit</h1>
         <p className="mt-1 text-xs text-blue-100">
-          Tools registered for signed-in UK Project Management candidates.
+          ATS CV optimisation, cover letter drafting, STAR interview prep, certification tracking, and UK benchmarks.
         </p>
       </div>
 
@@ -194,7 +219,7 @@ function CandidateToolsView() {
               </div>
               <div>
                 <Link
-                  to={tool.route_path}
+                  to={resolveDashboardToolPath(tool)}
                   className="inline-block rounded-md bg-blue-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-950"
                 >
                   Open tool
@@ -208,92 +233,89 @@ function CandidateToolsView() {
   );
 }
 
-function AlertsShell() {
-  const { user } = useAuth();
-  const [alerts, setAlerts] = useState<
-    Array<{ id: string; name: string; keywords: string; frequency: string; is_active: boolean }>
-  >([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!user) return;
-    const supabase = getSupabaseBrowserClient();
-    supabase
-      .from('job_alerts')
-      .select('id, name, keywords, frequency, is_active')
-      .eq('user_id', user.id)
-      .then(({ data }) => {
-        setAlerts(data || []);
-        setLoading(false);
-      });
-  }, [user]);
-
+function DashboardToolWrapper({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="space-y-4">
-      <PageMeta title="Job Alerts — PMJobsUK" noindex />
+    <div className="space-y-6">
+      <PageMeta title={`${title} — PMJobsUK`} noindex />
+      <Link
+        to="/dashboard/tools"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-900 hover:underline"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Back to Career Tools
+      </Link>
       <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
-        <h1 className="text-xl font-bold text-white">Job Alerts</h1>
-        <p className="mt-1 text-xs text-blue-100">Instant, daily, or weekly UK PM role email digests.</p>
+        <h1 className="text-xl font-bold text-white">{title}</h1>
+        <p className="mt-1 text-xs text-blue-100">{subtitle}</p>
       </div>
-      {loading ? (
-        <div className="h-32 rounded-lg border border-blue-200 bg-white animate-pulse" />
-      ) : alerts.length === 0 ? (
-        <EmptyState
-          icon={Bell}
-          title="No job alerts configured"
-          description="Custom email job alerts and digest schedules activate in Phase 7."
-        />
-      ) : (
-        <div className="divide-y divide-blue-100 rounded-lg border border-blue-200 bg-white">
-          {alerts.map((a) => (
-            <div key={a.id} className="flex items-center justify-between p-4 text-sm hover:bg-blue-50/40">
-              <div>
-                <p className="font-semibold text-slate-900">{a.name}</p>
-                <p className="text-xs text-slate-600">{a.keywords}</p>
-              </div>
-              <span className="font-mono text-xs font-medium capitalize text-blue-900">
-                {a.frequency} · {a.is_active ? 'Active' : 'Paused'}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
+      {children}
     </div>
   );
 }
 
-function CvOptimiserShell() {
-  const { profile } = useAuth();
+function DashboardDynamicToolView() {
+  const { slug } = useParams<{ slug: string }>();
+  const resolvedSlug = slug || '';
+  const titles: Record<string, { title: string; subtitle: string }> = {
+    'salary-checker': {
+      title: 'UK PM Salary & Rate Checker',
+      subtitle: 'Regional, sector, and seniority GBP pay benchmarks across the UK.',
+    },
+    'day-rate-calculator': {
+      title: 'UK Day Rate & IR35 Take-Home Calculator',
+      subtitle: 'Compare Outside IR35 Ltd Co, Inside IR35 Umbrella, and Permanent PAYE.',
+    },
+    'certification-explorer': {
+      title: 'UK PM Certification Explorer',
+      subtitle: 'Compare PRINCE2, APM PMQ/ChPP, MSP, AgilePM, and PMP pathways.',
+    },
+  };
+  const meta = titles[resolvedSlug] || {
+    title: 'UK PM Career Tool',
+    subtitle: 'Interactive candidate workspace.',
+  };
+
+  return (
+    <DashboardToolWrapper title={meta.title} subtitle={meta.subtitle}>
+      <ToolRenderer slug={resolvedSlug} />
+    </DashboardToolWrapper>
+  );
+}
+
+function AlertsPageView() {
+  return (
+    <div className="space-y-6">
+      <PageMeta title="Job Alerts — PMJobsUK" noindex />
+      <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
+        <h1 className="text-xl font-bold text-white">Job Alerts</h1>
+        <p className="mt-1 text-xs text-blue-100">
+          Instant, daily, or weekly UK Project Management role digests sent straight to your inbox.
+        </p>
+      </div>
+      <JobAlertsTool />
+    </div>
+  );
+}
+
+function CvOptimiserPageView() {
   return (
     <div className="space-y-6">
       <PageMeta title="CV Optimiser — PMJobsUK" noindex />
       <div className="rounded-lg bg-blue-900 px-6 py-4 text-white">
-        <h1 className="text-xl font-bold text-white">CV Optimiser</h1>
+        <h1 className="text-xl font-bold text-white">CV Optimiser & ATS Scorecard</h1>
         <p className="mt-1 text-xs text-blue-100">
-          ATS scoring, keyword gap check, and UK PM achievement bullet coaching.
+          UK PM ATS scoring, keyword gap check, quantified bullet coaching, and DOCX export.
         </p>
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-lg border border-blue-200 bg-white p-5">
-          <p className="text-xs font-semibold text-blue-900">Monthly AI Analyses Used</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-            {profile?.cv_analyses_this_month ?? 0} / 15
-          </p>
-          <p className="mt-1 text-xs text-slate-600">Scorecards & target job comparison arrive in Phase 7.</p>
-        </div>
-        <div className="rounded-lg border border-blue-200 bg-white p-5 space-y-2">
-          <p className="text-xs font-semibold text-blue-900">Upload & Parse Your CV First</p>
-          <p className="text-xs text-slate-600">
-            Store your PDF or DOCX CVs in CV Manager now so they are ready for both direct job applications and ATS optimisation.
-          </p>
-          <Link
-            to="/dashboard/cv"
-            className="inline-block rounded-md bg-blue-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-950"
-          >
-            Go to CV Manager
-          </Link>
-        </div>
-      </div>
+      <CvOptimiserTool />
     </div>
   );
 }
@@ -587,9 +609,43 @@ export function DashboardLayout() {
           <Route path="saved" element={<SavedJobsView />} />
           <Route path="applications" element={<ApplicationsView />} />
           <Route path="cv" element={<CvManagerView />} />
-          <Route path="optimiser" element={<CvOptimiserShell />} />
-          <Route path="alerts" element={<AlertsShell />} />
+          <Route path="optimiser" element={<CvOptimiserPageView />} />
+          <Route path="alerts" element={<AlertsPageView />} />
           <Route path="tools" element={<CandidateToolsView />} />
+          <Route
+            path="tools/cover-letter"
+            element={
+              <DashboardToolWrapper
+                title="UK PM Cover Letter Generator"
+                subtitle="Draft role-specific UK cover letters grounded strictly in your stored CV."
+              >
+                <CoverLetterTool />
+              </DashboardToolWrapper>
+            }
+          />
+          <Route
+            path="tools/interview-prep"
+            element={
+              <DashboardToolWrapper
+                title="UK PM Interview Prep & STAR Builder"
+                subtitle="Practise governance, stakeholder, and Agile questions with structured STAR outlines."
+              >
+                <InterviewPrepTool />
+              </DashboardToolWrapper>
+            }
+          />
+          <Route
+            path="tools/certifications"
+            element={
+              <DashboardToolWrapper
+                title="Certification & Renewal Tracker"
+                subtitle="Track PRINCE2, APM, MSP, and AgilePM expiry dates and email reminders."
+              >
+                <CertificationTrackerTool />
+              </DashboardToolWrapper>
+            }
+          />
+          <Route path="tools/:slug" element={<DashboardDynamicToolView />} />
           <Route path="profile" element={<CandidateProfileView />} />
           <Route path="settings" element={<SettingsView />} />
         </Routes>

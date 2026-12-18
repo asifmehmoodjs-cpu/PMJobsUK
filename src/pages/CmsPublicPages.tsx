@@ -21,6 +21,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../components/ui/Toast';
 import { NotFoundPage } from './PublicPages';
+import { ToolRenderer } from '../components/tools/ToolRenderer';
 import { getSupabaseBrowserClient, isSupabaseClientConfigured } from '../../lib/supabase/client';
 import type { BlogPostRecord, CmsPageRecord, ToolRegistryItem } from '../../lib/supabase/types';
 
@@ -543,6 +544,7 @@ export function BlogPostPage() {
         title={post.seo_title || post.meta_title || post.title}
         description={post.meta_description || post.excerpt || undefined}
         ogImage={coverSrc || undefined}
+        ogType="article"
         canonicalPath={`/blog/${post.slug}`}
       />
       <Helmet>
@@ -835,7 +837,7 @@ export function ToolDetailPage() {
   const gated = (tool.requires_login || tool.audience === 'candidate') && !user;
 
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-8">
+    <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-8">
       <PageMeta title={tool.name} description={tool.description} canonicalPath={`/tools/${tool.slug}`} />
 
       <Link
@@ -877,31 +879,7 @@ export function ToolDetailPage() {
           </div>
         </div>
       ) : (
-        <div className="rounded-lg border border-blue-200 bg-white p-6">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div>
-              <h2 className="text-sm font-bold text-blue-950">{tool.name} Workspace</h2>
-              <p className="mt-1 text-xs text-slate-600">
-                Interactive UK data modules for this tool are activated in the Career Toolkit release.
-              </p>
-            </div>
-            {tool.route_path && tool.route_path.startsWith('/dashboard') ? (
-              <Link
-                to={tool.route_path}
-                className="inline-flex items-center justify-center rounded-md bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800"
-              >
-                Open in Candidate Dashboard
-              </Link>
-            ) : (
-              <Link
-                to="/jobs"
-                className="inline-flex items-center justify-center rounded-md bg-blue-900 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-950"
-              >
-                Browse UK PM Jobs
-              </Link>
-            )}
-          </div>
-        </div>
+        <ToolRenderer slug={tool.slug} />
       )}
     </main>
   );

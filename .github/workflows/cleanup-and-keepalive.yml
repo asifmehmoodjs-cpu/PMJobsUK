@@ -1,0 +1,47 @@
+name: Daily Retention Cleanup and Keep-Alive
+
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: pmjobsuk-cleanup-keepalive
+  cancel-in-progress: true
+
+jobs:
+  cleanup-and-keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run GDPR retention & expiry cleanup
+        run: |
+          set -euo pipefail
+          STATUS=$(curl -sS -o /tmp/cleanup.json -w "%{http_code}" \
+            -X POST "${{ secrets.SUPABASE_FUNCTIONS_URL }}/cleanup" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          cat /tmp/cleanup.json
+          echo ""
+          if [ "$STATUS" -ge 400 ]; then
+            echo "cleanup failed with HTTP $STATUS"
+            exit 1
+          fi
+
+      - name: Supabase database keep-alive ping via public-config
+        run: |
+          set -euo pipefail
+          STATUS=$(curl -sS -o /tmp/keepalive.json -w "%{http_code}" \
+            -X GET "${{ secrets.SUPABASE_FUNCTIONS_URL }}/public-config")
+          echo "public-config HTTP $STATUS"
+          if [ "$STATUS" -ge 400 ]; then
+            echo "keep-alive failed with HTTP $STATUS"
+            exit 1
+          fi
+
+      - name: Ping frontend site URL
+        if: ${{ secrets.SITE_URL != '' }}
+        run: |
+          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" "${{ secrets.SITE_URL }}/")
+          echo "SITE_URL HTTP $STATUS"

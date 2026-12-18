@@ -5,6 +5,7 @@ import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import { getSupabaseAdminClient, isSupabaseAdminConfigured } from './lib/supabase/admin';
 import { buildRssXml } from './api/rss';
+import { buildSitemapXml } from './api/sitemap';
 
 const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === 'production';
@@ -39,6 +40,18 @@ async function createApp() {
       res.status(200).send(xml);
     } catch {
       res.status(500).send('Unable to generate RSS feed.');
+    }
+  });
+
+  app.get('/sitemap.xml', async (req, res) => {
+    try {
+      const host = req.get('host');
+      const siteUrl = process.env.VITE_SITE_URL || (host ? `${req.protocol}://${host}` : 'https://pmjobs.uk');
+      const xml = await buildSitemapXml(siteUrl);
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.status(200).send(xml);
+    } catch {
+      res.status(500).send('Unable to generate sitemap.');
     }
   });
 

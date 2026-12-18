@@ -14,6 +14,12 @@ import {
   ToolsHubPage,
 } from './pages/CmsPublicPages';
 import { JobDetailPage } from './pages/JobDetailPage';
+import {
+  CertificationDetailSeoPage,
+  CitySalaryPage,
+  RoleCityJobsPage,
+} from './pages/ProgrammaticSeoPages';
+import { AlertUnsubscribePage } from './pages/AlertUnsubscribePage';
 import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage } from './pages/AuthPages';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { DashboardLayout } from './pages/DashboardLayout';
@@ -62,7 +68,10 @@ export default function App() {
           <Route element={<PublicLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/jobs" element={<JobsPage />} />
+            <Route path="/jobs/:role/:city" element={<RoleCityJobsPage />} />
             <Route path="/jobs/:slug" element={<JobDetailPage />} />
+            <Route path="/project-manager-salary/:city" element={<CitySalaryPage />} />
+            <Route path="/pm-certifications/:slug" element={<CertificationDetailSeoPage />} />
             <Route path="/tools" element={<ToolsHubPage />} />
             <Route path="/tools/:slug" element={<ToolDetailPage />} />
             <Route path="/blog" element={<BlogIndexPage />} />
@@ -81,6 +90,7 @@ export default function App() {
                 </RequireAuth>
               }
             />
+            <Route path="/alert-unsubscribe" element={<AlertUnsubscribePage />} />
             <Route path="/p/:slug" element={<CmsPageView />} />
             <Route path="/:slug" element={<CmsPageView />} />
             <Route path="*" element={<NotFoundPage />} />

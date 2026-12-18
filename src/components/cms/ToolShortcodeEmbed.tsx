@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Lock, Wrench } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { ToolRenderer } from '../tools/ToolRenderer';
 import { getSupabaseBrowserClient, isSupabaseClientConfigured } from '../../../lib/supabase/client';
 import type { ToolRegistryItem } from '../../../lib/supabase/types';
 
@@ -49,11 +50,11 @@ export function ToolShortcodeEmbed({ slug, toolsMap }: ToolShortcodeEmbedProps) 
   }
 
   const targetRoute = tool.route_path || `/tools/${tool.slug}`;
-  const needsAuth = tool.requires_login && !user;
+  const needsAuth = (tool.requires_login || tool.audience === 'candidate') && !user;
 
   return (
-    <div className="my-5 rounded-lg border border-blue-200 bg-blue-50/50 p-5">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="my-6 overflow-hidden rounded-lg border border-blue-200 bg-blue-50/30">
+      <div className="flex flex-col justify-between gap-3 border-b border-blue-200 bg-white px-5 py-4 sm:flex-row sm:items-center">
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs font-semibold text-teal-700">
             <Wrench className="h-3.5 w-3.5 shrink-0" />
@@ -67,7 +68,7 @@ export function ToolShortcodeEmbed({ slug, toolsMap }: ToolShortcodeEmbedProps) 
           </div>
           <h4 className="mt-1 text-base font-bold text-blue-950">{tool.name}</h4>
           {tool.description && (
-            <p className="mt-1 text-xs leading-relaxed text-slate-600">{tool.description}</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{tool.description}</p>
           )}
         </div>
         <div className="shrink-0">
@@ -81,15 +82,21 @@ export function ToolShortcodeEmbed({ slug, toolsMap }: ToolShortcodeEmbedProps) 
             </Link>
           ) : (
             <Link
-              to={targetRoute}
-              className="inline-flex items-center gap-1.5 rounded-md bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800"
+              to={`/tools/${tool.slug}`}
+              className="inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-white px-3.5 py-2 text-xs font-semibold text-blue-900 hover:bg-blue-50"
             >
-              Open tool
+              Open full-page view
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           )}
         </div>
       </div>
+
+      {!needsAuth && (
+        <div className="p-4 sm:p-5">
+          <ToolRenderer slug={tool.slug} />
+        </div>
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { Save } from 'lucide-react';
 import { PageMeta } from '../PageMeta';
 import { FormField } from '../ui/FormField';
 import { useToast } from '../ui/Toast';
+import { DEFAULT_UK_TAX_RATES, type UkTaxRates } from '../../contexts/AuthContext';
 import { callEdgeFunction } from '../../../lib/supabase/client';
 
 export function AdminSettingsView() {
@@ -25,6 +26,7 @@ export function AdminSettingsView() {
     candidate_inactive_months: '24',
     max_bulk_cv_upload: '25',
   });
+  const [taxRates, setTaxRates] = useState<UkTaxRates>(DEFAULT_UK_TAX_RATES);
 
   const loadSettings = useCallback(async () => {
     setLoading(true);
@@ -44,6 +46,7 @@ export function AdminSettingsView() {
         application_retention_months: number;
         candidate_inactive_months: number;
         max_bulk_cv_upload: number;
+        uk_tax_rates?: UkTaxRates;
       };
     }>('admin-api', {
       method: 'POST',
@@ -71,6 +74,9 @@ export function AdminSettingsView() {
       candidate_inactive_months: String(s.candidate_inactive_months || 24),
       max_bulk_cv_upload: String(s.max_bulk_cv_upload || 25),
     });
+    if (s.uk_tax_rates) {
+      setTaxRates({ ...DEFAULT_UK_TAX_RATES, ...s.uk_tax_rates });
+    }
   }, [showToast]);
 
   useEffect(() => {
@@ -88,6 +94,7 @@ export function AdminSettingsView() {
         application_retention_months: Number(form.application_retention_months || 12),
         candidate_inactive_months: Number(form.candidate_inactive_months || 24),
         max_bulk_cv_upload: Number(form.max_bulk_cv_upload || 25),
+        uk_tax_rates: taxRates,
       },
     });
     setSaving(false);
@@ -103,7 +110,7 @@ export function AdminSettingsView() {
       <PageMeta title="Platform Settings — Admin" noindex />
       <div className="rounded-lg bg-blue-900 px-6 py-5 text-white">
         <p className="text-xs font-medium text-blue-200">Global Configuration</p>
-        <h1 className="mt-1 text-xl font-bold text-white">Platform, Moderation & Retention Settings</h1>
+        <h1 className="mt-1 text-xl font-bold text-white">Platform, Moderation, Tax & Retention Settings</h1>
       </div>
 
       {loading ? (
@@ -172,6 +179,39 @@ export function AdminSettingsView() {
               </FormField>
               <FormField label="Candidate Inactivity Review (months)">
                 <input type="number" min={3} value={form.candidate_inactive_months} onChange={(e) => setForm({ ...form, candidate_inactive_months: e.target.value })} className="w-full rounded border border-blue-200 px-3 py-1.5" />
+              </FormField>
+            </div>
+          </div>
+
+          <div className="border-t border-blue-100 pt-5">
+            <h2 className="text-sm font-bold text-blue-950">Day Rate & IR35 Calculator UK Tax Parameters</h2>
+            <p className="mt-0.5 text-[11px] text-slate-500">
+              Used live by the public Day Rate & IR35 Take-Home Calculator so HMRC rates can be updated each April.
+            </p>
+            <div className="mt-3 grid gap-4 sm:grid-cols-4">
+              <FormField label="Tax Year Label">
+                <input type="text" value={taxRates.tax_year} onChange={(e) => setTaxRates({ ...taxRates, tax_year: e.target.value })} className="w-full rounded border border-blue-200 px-3 py-1.5" />
+              </FormField>
+              <FormField label="Personal Allowance (£)">
+                <input type="number" value={taxRates.personal_allowance} onChange={(e) => setTaxRates({ ...taxRates, personal_allowance: Number(e.target.value) || 0 })} className="w-full rounded border border-blue-200 px-3 py-1.5 font-mono" />
+              </FormField>
+              <FormField label="Basic Rate Limit (£)">
+                <input type="number" value={taxRates.basic_rate_limit} onChange={(e) => setTaxRates({ ...taxRates, basic_rate_limit: Number(e.target.value) || 0 })} className="w-full rounded border border-blue-200 px-3 py-1.5 font-mono" />
+              </FormField>
+              <FormField label="Employer NI Rate (decimal)">
+                <input type="number" step="0.005" value={taxRates.employer_ni_rate} onChange={(e) => setTaxRates({ ...taxRates, employer_ni_rate: Number(e.target.value) || 0 })} className="w-full rounded border border-blue-200 px-3 py-1.5 font-mono" />
+              </FormField>
+              <FormField label="Corp Tax Small (decimal)">
+                <input type="number" step="0.01" value={taxRates.corp_tax_small} onChange={(e) => setTaxRates({ ...taxRates, corp_tax_small: Number(e.target.value) || 0 })} className="w-full rounded border border-blue-200 px-3 py-1.5 font-mono" />
+              </FormField>
+              <FormField label="Dividend Basic (decimal)">
+                <input type="number" step="0.0025" value={taxRates.dividend_basic} onChange={(e) => setTaxRates({ ...taxRates, dividend_basic: Number(e.target.value) || 0 })} className="w-full rounded border border-blue-200 px-3 py-1.5 font-mono" />
+              </FormField>
+              <FormField label="Dividend Higher (decimal)">
+                <input type="number" step="0.0025" value={taxRates.dividend_higher} onChange={(e) => setTaxRates({ ...taxRates, dividend_higher: Number(e.target.value) || 0 })} className="w-full rounded border border-blue-200 px-3 py-1.5 font-mono" />
+              </FormField>
+              <FormField label="Umbrella Weekly Margin (£)">
+                <input type="number" value={taxRates.umbrella_weekly_margin} onChange={(e) => setTaxRates({ ...taxRates, umbrella_weekly_margin: Number(e.target.value) || 0 })} className="w-full rounded border border-blue-200 px-3 py-1.5 font-mono" />
               </FormField>
             </div>
           </div>

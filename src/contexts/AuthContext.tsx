@@ -8,10 +8,49 @@ import {
 } from '../../lib/supabase/client';
 import type { EmployerMember, Profile, WorkPreference } from '../../lib/supabase/types';
 
+export interface UkTaxRates {
+  tax_year: string;
+  personal_allowance: number;
+  basic_rate_limit: number;
+  higher_rate_limit: number;
+  basic_rate: number;
+  higher_rate: number;
+  additional_rate: number;
+  employee_ni_main: number;
+  employee_ni_upper: number;
+  employer_ni_rate: number;
+  employer_ni_threshold: number;
+  corp_tax_small: number;
+  dividend_allowance: number;
+  dividend_basic: number;
+  dividend_higher: number;
+  umbrella_weekly_margin: number;
+}
+
+export const DEFAULT_UK_TAX_RATES: UkTaxRates = {
+  tax_year: '2025/26 (Estimate)',
+  personal_allowance: 12570,
+  basic_rate_limit: 50270,
+  higher_rate_limit: 125140,
+  basic_rate: 0.2,
+  higher_rate: 0.4,
+  additional_rate: 0.45,
+  employee_ni_main: 0.08,
+  employee_ni_upper: 0.02,
+  employer_ni_rate: 0.15,
+  employer_ni_threshold: 5000,
+  corp_tax_small: 0.19,
+  dividend_allowance: 500,
+  dividend_basic: 0.0875,
+  dividend_higher: 0.3375,
+  umbrella_weekly_margin: 25,
+};
+
 export interface PublicSiteConfig {
   site_name: string;
   registration_enabled: boolean;
   maintenance_mode: boolean;
+  uk_tax_rates: UkTaxRates;
 }
 
 export interface ProfileUpdateInput {
@@ -56,6 +95,7 @@ const DEFAULT_CONFIG: PublicSiteConfig = {
   site_name: 'PMJobsUK',
   registration_enabled: true,
   maintenance_mode: false,
+  uk_tax_rates: DEFAULT_UK_TAX_RATES,
 };
 
 const PROFILE_COLUMNS =
@@ -86,6 +126,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           site_name: data.site_name || 'PMJobsUK',
           registration_enabled: data.registration_enabled !== false,
           maintenance_mode: Boolean(data.maintenance_mode),
+          uk_tax_rates: { ...DEFAULT_UK_TAX_RATES, ...(data.uk_tax_rates || {}) },
         });
       }
     } catch {

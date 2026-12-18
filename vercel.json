@@ -5,7 +5,11 @@
       "destination": "/api/rss"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/((?!api/|robots\\.txt|sitemap\\.xml|rss\\.xml).*)",
       "destination": "/index.html"
     }
   ]

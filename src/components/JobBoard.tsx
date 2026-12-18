@@ -45,7 +45,17 @@ function formatRelativeHours(iso: string): string {
   return `${Math.round(diffHours / 24)}d ago`;
 }
 
-export function JobBoard() {
+interface JobBoardProps {
+  initialQuery?: string;
+  initialRegion?: string;
+  initialRemoteType?: string;
+}
+
+export function JobBoard({
+  initialQuery = '',
+  initialRegion = 'all',
+  initialRemoteType = 'all',
+}: JobBoardProps = {}) {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [sources, setSources] = useState<Array<{ id: string; name: string }>>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -53,10 +63,10 @@ export function JobBoard() {
   const [error, setError] = useState<string | null>(null);
   const [showMoreFilters, setShowMoreFilters] = useState(false);
 
-  const [query, setQuery] = useState('');
-  const [region, setRegion] = useState('all');
+  const [query, setQuery] = useState(initialQuery);
+  const [region, setRegion] = useState(initialRegion);
   const [jobType, setJobType] = useState('all');
-  const [remoteType, setRemoteType] = useState('all');
+  const [remoteType, setRemoteType] = useState(initialRemoteType);
   const [sector, setSector] = useState('all');
   const [methodology, setMethodology] = useState('all');
   const [minSalary, setMinSalary] = useState('');
@@ -65,6 +75,13 @@ export function JobBoard() {
   const [sourceId, setSourceId] = useState('all');
   const [sortBy, setSortBy] = useState<'newest' | 'relevance'>('newest');
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setQuery(initialQuery);
+    setRegion(initialRegion);
+    setRemoteType(initialRemoteType);
+    setPage(1);
+  }, [initialQuery, initialRegion, initialRemoteType]);
 
   useEffect(() => {
     if (!isSupabaseClientConfigured()) return;
