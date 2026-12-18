@@ -8,7 +8,7 @@ import {
   requireRole,
 } from '../_shared/auth.ts';
 
-const RoleSchema = z.enum(['user', 'support', 'editor', 'admin', 'super_admin']);
+const RoleSchema = z.enum(['user', 'employer', 'support', 'editor', 'admin', 'super_admin']);
 
 const AdminActionSchema = z.discriminatedUnion('action', [
   z.object({
@@ -36,7 +36,7 @@ const AdminActionSchema = z.discriminatedUnion('action', [
   }),
 ]);
 
-const ADMIN_ALLOWED_SET_ROLES: AppRole[] = ['user', 'support', 'editor'];
+const ADMIN_ALLOWED_SET_ROLES: AppRole[] = ['user', 'employer', 'support', 'editor'];
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {

@@ -5,6 +5,7 @@ interface PageMetaProps {
   description?: string;
   noindex?: boolean;
   canonicalPath?: string;
+  ogImage?: string;
 }
 
 export function PageMeta({
@@ -12,6 +13,7 @@ export function PageMeta({
   description = 'UK-only Project Management job board and free career toolkit for Project Managers, Programme Managers, PMO Analysts, and Delivery Managers.',
   noindex = false,
   canonicalPath,
+  ogImage,
 }: PageMetaProps) {
   const fullTitle = title.includes('PMJobsUK') ? title : `${title} — PMJobsUK`;
   const siteUrl =
@@ -25,6 +27,7 @@ export function PageMeta({
       <meta name="description" content={description} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
+      {ogImage && <meta property="og:image" content={ogImage} />}
       {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
       {noindex && <meta name="robots" content="noindex,nofollow" />}
     </Helmet>

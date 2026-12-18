@@ -18,6 +18,7 @@ import {
   ScrollText,
   Search,
   Settings,
+  ShieldAlert,
   UserCheck,
   Users,
   Wrench,
@@ -42,6 +43,7 @@ interface AdminNavGroup {
 const ALL_STAFF: UserRole[] = ['support', 'editor', 'admin', 'super_admin'];
 const CONTENT_STAFF: UserRole[] = ['editor', 'admin', 'super_admin'];
 const ADMIN_ONLY: UserRole[] = ['admin', 'super_admin'];
+const SUPPORT_ADMIN: UserRole[] = ['support', 'admin', 'super_admin'];
 
 const ADMIN_GROUPS: AdminNavGroup[] = [
   {
@@ -54,10 +56,11 @@ const ADMIN_GROUPS: AdminNavGroup[] = [
     heading: 'Recruitment',
     items: [
       { to: '/admin/sources', label: 'Job Sources', icon: Database, roles: ADMIN_ONLY },
-      { to: '/admin/jobs', label: 'Jobs', icon: Briefcase, roles: CONTENT_STAFF },
-      { to: '/admin/employers', label: 'Employers', icon: Building2, roles: ALL_STAFF },
-      { to: '/admin/candidates', label: 'Candidates', icon: UserCheck, roles: ALL_STAFF },
-      { to: '/admin/applications', label: 'Applications', icon: ClipboardCheck, roles: ALL_STAFF },
+      { to: '/admin/jobs', label: 'Jobs & Reports', icon: Briefcase, roles: ALL_STAFF },
+      { to: '/admin/employers', label: 'Employers', icon: Building2, roles: SUPPORT_ADMIN },
+      { to: '/admin/candidates', label: 'Candidates', icon: UserCheck, roles: SUPPORT_ADMIN },
+      { to: '/admin/applications', label: 'Applications', icon: ClipboardCheck, roles: SUPPORT_ADMIN },
+      { to: '/admin/data-protection', label: 'Data Protection', icon: ShieldAlert, roles: ADMIN_ONLY },
     ],
   },
   {
@@ -73,7 +76,7 @@ const ADMIN_GROUPS: AdminNavGroup[] = [
   {
     heading: 'System & Governance',
     items: [
-      { to: '/admin/users', label: 'Users', icon: Users, roles: ALL_STAFF },
+      { to: '/admin/users', label: 'Users', icon: Users, roles: SUPPORT_ADMIN },
       { to: '/admin/email', label: 'Email & SMTP', icon: Mail, roles: CONTENT_STAFF },
       { to: '/admin/ai', label: 'AI Settings', icon: Bot, roles: ADMIN_ONLY },
       { to: '/admin/settings', label: 'Settings', icon: Settings, roles: ADMIN_ONLY },

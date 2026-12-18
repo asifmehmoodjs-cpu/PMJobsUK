@@ -686,6 +686,41 @@ export async function upsertCandidateFromParsedCv(
     existing = data;
   }
 
+  // If the CV pointed to a blank placeholder candidate from admin bulk upload,
+  // check whether an existing candidate already owns the parsed email/phone and merge cleanly.
+  let stalePlaceholderId: string | null = null;
+  if (
+    existing &&
+    sourceOverride === 'admin_upload' &&
+    !existing.user_id &&
+    !(typeof existing.email === 'string' && existing.email.trim()) &&
+    !(typeof existing.full_name === 'string' && existing.full_name.trim())
+  ) {
+    let matchedExisting: Record<string, unknown> | null = null;
+    if (parsed.email) {
+      const { data } = await supabaseAdmin
+        .from('candidates')
+        .select('*')
+        .ilike('email', parsed.email.trim())
+        .neq('id', existing.id as string)
+        .maybeSingle();
+      matchedExisting = data;
+    }
+    if (!matchedExisting && parsed.phone) {
+      const { data } = await supabaseAdmin
+        .from('candidates')
+        .select('*')
+        .eq('phone', parsed.phone.trim())
+        .neq('id', existing.id as string)
+        .maybeSingle();
+      matchedExisting = data;
+    }
+    if (matchedExisting) {
+      stalePlaceholderId = existing.id as string;
+      existing = matchedExisting;
+    }
+  }
+
   const retentionDays = await getSettingNumber(supabaseAdmin, 'cv_retention_days', 365);
   const retentionUntil = new Date(Date.now() + retentionDays * 86400 * 1000).toISOString();
 
@@ -758,6 +793,13 @@ export async function upsertCandidateFromParsedCv(
     }
 
     await supabaseAdmin.from('candidates').update(updates).eq('id', existing.id as string);
+    if (stalePlaceholderId) {
+      await supabaseAdmin
+        .from('cvs')
+        .update({ candidate_id: existing.id as string })
+        .eq('id', cvRow.id);
+      await supabaseAdmin.from('candidates').delete().eq('id', stalePlaceholderId);
+    }
     return existing.id as string;
   }
 

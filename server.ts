@@ -4,6 +4,7 @@ import path from 'node:path';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import { getSupabaseAdminClient, isSupabaseAdminConfigured } from './lib/supabase/admin';
+import { buildRssXml } from './api/rss';
 
 const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === 'production';
@@ -27,6 +28,18 @@ async function createApp() {
       supabaseConfigured: isSupabaseAdminConfigured(),
       encryptionKeyConfigured: Boolean(process.env.ENCRYPTION_KEY),
     });
+  });
+
+  app.get('/rss.xml', async (req, res) => {
+    try {
+      const host = req.get('host');
+      const siteUrl = process.env.VITE_SITE_URL || (host ? `${req.protocol}://${host}` : 'https://pmjobs.uk');
+      const xml = await buildRssXml(siteUrl);
+      res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
+      res.status(200).send(xml);
+    } catch {
+      res.status(500).send('Unable to generate RSS feed.');
+    }
   });
 
   app.get('/api/jobs', async (req, res) => {

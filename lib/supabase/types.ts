@@ -343,3 +343,57 @@ export interface KeywordRule {
   notes: string;
   created_at: string;
 }
+
+export interface CmsPageRecord {
+  id: string;
+  slug: string;
+  title: string;
+  content: { markdown?: string } & Record<string, unknown>;
+  meta_title: string;
+  meta_description: string;
+  og_image_url: string;
+  noindex: boolean;
+  template: 'default' | 'full_width' | 'landing';
+  is_published: boolean;
+  show_in_header: boolean;
+  show_in_footer: boolean;
+  footer_group: string;
+  nav_label: string;
+  nav_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BlogPostRecord {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  body_markdown: string;
+  cover_image_url: string;
+  category: string;
+  tags: string[];
+  reading_minutes: number;
+  is_featured: boolean;
+  meta_title: string;
+  seo_title: string;
+  meta_description: string;
+  canonical_url: string;
+  author_name: string;
+  is_published: boolean;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MediaAssetRecord {
+  id: string;
+  file_name: string;
+  storage_path: string;
+  public_url: string;
+  mime_type: string;
+  size_bytes: number;
+  alt_text: string;
+  uploaded_by: string | null;
+  created_at: string;
+}

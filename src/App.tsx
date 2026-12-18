@@ -5,7 +5,14 @@ import { RequireAdmin, RequireAuth, RequireEmployer } from './components/RouteGu
 import { PublicLayout } from './layouts/PublicLayout';
 import { EmployerLayout } from './layouts/EmployerLayout';
 import { AdminLayout } from './layouts/AdminLayout';
-import { BlogIndexPage, HomePage, JobsPage, NotFoundPage, ToolsHubPage } from './pages/PublicPages';
+import { HomePage, JobsPage, NotFoundPage } from './pages/PublicPages';
+import {
+  BlogIndexPage,
+  BlogPostPage,
+  CmsPageView,
+  ToolDetailPage,
+  ToolsHubPage,
+} from './pages/CmsPublicPages';
 import { JobDetailPage } from './pages/JobDetailPage';
 import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage } from './pages/AuthPages';
 import { OnboardingPage } from './pages/OnboardingPage';
@@ -20,16 +27,30 @@ import { EmployerJobsView } from './components/employer/EmployerJobsView';
 import { EmployerApplicantsView } from './components/employer/EmployerApplicantsView';
 import { EmployerProfileView } from './components/employer/EmployerProfileView';
 import {
-  AdminModulePlaceholder,
   AdminOverviewPage,
   AdminSystemHealthPage,
   AdminUsersPage,
 } from './pages/AdminPage';
 import { AdminSourcesPage } from './pages/AdminSourcesPage';
+import { AdminJobsView } from './components/admin/AdminJobsView';
+import { AdminEmployersView } from './components/admin/AdminEmployersView';
+import { AdminCandidatesView } from './components/admin/AdminCandidatesView';
+import { AdminDataProtectionPage } from './components/admin/AdminDataProtectionPage';
+import { AdminApplicationsView } from './components/admin/AdminApplicationsView';
+import { AdminKeywordRulesView } from './components/admin/AdminKeywordRulesView';
+import { AdminEmailView } from './components/admin/AdminEmailView';
+import { AdminAiSettingsView } from './components/admin/AdminAiSettingsView';
+import { AdminSettingsView } from './components/admin/AdminSettingsView';
+import { AdminLogsView } from './components/admin/AdminLogsView';
+import { AdminPagesMenusView } from './components/admin/AdminPagesMenusView';
+import { AdminBlogView } from './components/admin/AdminBlogView';
+import { AdminMediaView } from './components/admin/AdminMediaView';
+import { AdminToolsView } from './components/admin/AdminToolsView';
 import type { UserRole } from '../lib/supabase/types';
 
 const ALL_STAFF: UserRole[] = ['support', 'editor', 'admin', 'super_admin'];
 const CONTENT_STAFF: UserRole[] = ['editor', 'admin', 'super_admin'];
+const SUPPORT_ADMIN: UserRole[] = ['support', 'admin', 'super_admin'];
 const ADMIN_ONLY: UserRole[] = ['admin', 'super_admin'];
 
 export default function App() {
@@ -43,7 +64,10 @@ export default function App() {
             <Route path="/jobs" element={<JobsPage />} />
             <Route path="/jobs/:slug" element={<JobDetailPage />} />
             <Route path="/tools" element={<ToolsHubPage />} />
+            <Route path="/tools/:slug" element={<ToolDetailPage />} />
             <Route path="/blog" element={<BlogIndexPage />} />
+            <Route path="/blog/tag/:tag" element={<BlogIndexPage />} />
+            <Route path="/blog/:slug" element={<BlogPostPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/employers/register" element={<EmployerRegisterPage />} />
@@ -57,6 +81,8 @@ export default function App() {
                 </RequireAuth>
               }
             />
+            <Route path="/p/:slug" element={<CmsPageView />} />
+            <Route path="/:slug" element={<CmsPageView />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
 
@@ -122,19 +148,48 @@ export default function App() {
             <Route
               path="jobs"
               element={
-                <RequireAdmin allowedRoles={CONTENT_STAFF}>
-                  <AdminModulePlaceholder title="Jobs & Moderation" phase="Phase 5" />
+                <RequireAdmin allowedRoles={ALL_STAFF}>
+                  <AdminJobsView />
                 </RequireAdmin>
               }
             />
-            <Route path="employers" element={<AdminModulePlaceholder title="Employer Management" phase="Phase 5" />} />
-            <Route path="candidates" element={<AdminModulePlaceholder title="Candidates & Bulk CV Upload" phase="Phase 5" />} />
-            <Route path="applications" element={<AdminModulePlaceholder title="Applications" phase="Phase 5" />} />
+            <Route
+              path="employers"
+              element={
+                <RequireAdmin allowedRoles={SUPPORT_ADMIN}>
+                  <AdminEmployersView />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="candidates"
+              element={
+                <RequireAdmin allowedRoles={SUPPORT_ADMIN}>
+                  <AdminCandidatesView />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="applications"
+              element={
+                <RequireAdmin allowedRoles={SUPPORT_ADMIN}>
+                  <AdminApplicationsView />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="data-protection"
+              element={
+                <RequireAdmin allowedRoles={ADMIN_ONLY}>
+                  <AdminDataProtectionPage />
+                </RequireAdmin>
+              }
+            />
             <Route
               path="pages"
               element={
                 <RequireAdmin allowedRoles={CONTENT_STAFF}>
-                  <AdminModulePlaceholder title="Pages & Menus" phase="Phase 6" />
+                  <AdminPagesMenusView />
                 </RequireAdmin>
               }
             />
@@ -142,7 +197,7 @@ export default function App() {
               path="blog"
               element={
                 <RequireAdmin allowedRoles={CONTENT_STAFF}>
-                  <AdminModulePlaceholder title="Blog Posts" phase="Phase 6" />
+                  <AdminBlogView />
                 </RequireAdmin>
               }
             />
@@ -150,7 +205,7 @@ export default function App() {
               path="media"
               element={
                 <RequireAdmin allowedRoles={CONTENT_STAFF}>
-                  <AdminModulePlaceholder title="Media Library" phase="Phase 6" />
+                  <AdminMediaView />
                 </RequireAdmin>
               }
             />
@@ -158,7 +213,7 @@ export default function App() {
               path="tools"
               element={
                 <RequireAdmin allowedRoles={CONTENT_STAFF}>
-                  <AdminModulePlaceholder title="Tools Registry" phase="Phase 6" />
+                  <AdminToolsView />
                 </RequireAdmin>
               }
             />
@@ -166,16 +221,23 @@ export default function App() {
               path="keywords"
               element={
                 <RequireAdmin allowedRoles={CONTENT_STAFF}>
-                  <AdminModulePlaceholder title="Keyword Rules" phase="Phase 5" />
+                  <AdminKeywordRulesView />
                 </RequireAdmin>
               }
             />
-            <Route path="users" element={<AdminUsersPage />} />
+            <Route
+              path="users"
+              element={
+                <RequireAdmin allowedRoles={SUPPORT_ADMIN}>
+                  <AdminUsersPage />
+                </RequireAdmin>
+              }
+            />
             <Route
               path="email"
               element={
                 <RequireAdmin allowedRoles={CONTENT_STAFF}>
-                  <AdminModulePlaceholder title="Email & Templates" phase="Phase 5" />
+                  <AdminEmailView />
                 </RequireAdmin>
               }
             />
@@ -183,7 +245,7 @@ export default function App() {
               path="ai"
               element={
                 <RequireAdmin allowedRoles={ADMIN_ONLY}>
-                  <AdminModulePlaceholder title="AI Settings" phase="Phase 5" />
+                  <AdminAiSettingsView />
                 </RequireAdmin>
               }
             />
@@ -191,7 +253,7 @@ export default function App() {
               path="settings"
               element={
                 <RequireAdmin allowedRoles={ADMIN_ONLY}>
-                  <AdminModulePlaceholder title="Platform Settings" phase="Phase 5" />
+                  <AdminSettingsView />
                 </RequireAdmin>
               }
             />
@@ -203,7 +265,14 @@ export default function App() {
                 </RequireAdmin>
               }
             />
-            <Route path="logs" element={<AdminModulePlaceholder title="Audit Log" phase="Phase 5" />} />
+            <Route
+              path="logs"
+              element={
+                <RequireAdmin allowedRoles={ALL_STAFF}>
+                  <AdminLogsView />
+                </RequireAdmin>
+              }
+            />
           </Route>
         </Routes>
       </AuthProvider>
